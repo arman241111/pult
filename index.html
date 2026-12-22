@@ -441,6 +441,13 @@ main{transition:transform .55s var(--ease)}
 .netv.pin{font-size:34px;letter-spacing:7px;font-variant-numeric:tabular-nums}
 .netl{font-size:12.5px;color:var(--muted);margin:14px 0 2px}
 .netl:first-of-type{margin-top:0}
+.upb{height:12px;border-radius:99px;background:rgba(148,163,184,.16);overflow:hidden;margin:14px 0 8px}
+.upb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#6366f1);transition:width .6s var(--ease)}
+.upb.wait i{width:35%!important;animation:upw 1.5s ease-in-out infinite}
+@keyframes upw{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}
+.upl{margin:12px 0 16px;padding:0;list-style:none}
+.upl li{position:relative;padding:4px 0 4px 18px;font-size:14px;line-height:1.45;color:#d6deef}
+.upl li::before{content:"";position:absolute;left:3px;top:12px;width:6px;height:6px;border-radius:50%;background:#22d3ee}
 
 /* алгоритм по пунктам */
 .alr{display:flex;gap:12px;padding:10px 0;font-size:14px;line-height:1.45;color:#d6deef}
@@ -605,6 +612,7 @@ main{transition:transform .55s var(--ease)}
     <section class="view pg" id="v-alg"></section>
     <section class="view pg" id="v-sta"></section>
     <section class="view pg" id="v-net"></section>
+    <section class="view pg" id="v-upd"></section>
     <section class="view pg" id="v-log"></section>
     <section class="view pg" id="v-usr"></section>
   </main>
@@ -679,6 +687,7 @@ const I = {
   wind: SV('<path d="M3 8.5h10.5A2.5 2.5 0 1 0 11 6M3 12.5h15.5a2.5 2.5 0 1 1-2.5 2.5M3 16.5h8"/>'),
   bell: SV('<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/>'),
   chart: SV('<path d="M4 4v16h16"/><path d="M8.5 16v-4M13 16V7M17.5 16v-6" stroke-width="2.4"/>'),
+  down: SV('<path d="M12 4v10.5M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/>'),
   wifi: SV('<path d="M3.5 9.5a12.5 12.5 0 0 1 17 0M6.5 13a8 8 0 0 1 11 0M9.5 16.3a3.7 3.7 0 0 1 5 0"/><circle cx="12" cy="19.3" r=".9" fill="currentColor"/>'),
   steps: SV('<circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><path d="M6 8.2v7.6M12 6h8M12 18h8M12 12h5"/>'),
   menu: SV('<path d="M4.5 7h15M4.5 12h15M4.5 17h15"/>'),
@@ -916,7 +925,7 @@ class Sim {
     [['Пульт ESP32 запущен', 0], ['Бот на связи', 1], ['Администратор: Пуск станции 1, выполнено', 22], ['Станция 1: этап «Набор соли»', 22.1],
      ['Станция 1: этап «Набор воды»', 27.2], ['Станция 1: этап «Электролиз»', 31.2], ['Запрос доступа: Новый сотрудник (ID 7000000003)', 140]]
       .forEach(([t, m]) => this.log.push(this.stamp(t0 + m * 60e3) + '  ' + t));
-    this.rem = 10; this.pin = '482915';
+    this.rem = 10; this.pin = '482915'; this.fw = '0.8';
     const day = Date.now() - 864e5;                          // пример прошлых дней для статистики
     this.days = [[2, 2], [2, 1], [1, 2], [2, 2], [0, 1], [2, 2], [2, 2], [1, 1], [2, 2]].map((c, i) => [this.stamp(day - i * 864e5).slice(0, 5), c[0], c[1], c[0] * (14400 + i * 9), c[1] * (14400 + i * 7)]);
     this.today = [1, 1, 14400 + 240 * 60 * 0.62, 14400];
@@ -1004,7 +1013,7 @@ class Sim {
     const al = g.al;
     const ok = !al && !g.cf && st.every(x => x.tc && !x.sf && !x.df && !x.hx && !x.hh && !x.fw);
     return { t: 's', tm: pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()),
-             fw: '0.7', rn: this.rem, mv: '0.3', hs: 1, lk: 1, ok: ok ? 1 : 0, dm: 1, al, wd: 1, es: 1, pu, po: own, ve: anyTr || g.mn || g.vent > 0 ? 1 : 0, ac: anyTr || g.ma ? 1 : 0,
+             fw: this.fw, up: this.up, rn: this.rem, mv: '0.3', hs: 1, lk: 1, ok: ok ? 1 : 0, dm: 1, al, wd: 1, es: 1, pu, po: own, ve: anyTr || g.mn || g.vent > 0 ? 1 : 0, ac: anyTr || g.ma ? 1 : 0,
              mp: this.s.some(x => x.ms) ? 1 : 0, mn: g.mn, ma: g.ma, cd: g.cd, cf: g.cf, li: g.li, rq: this.req.length, s: st, c: JSON.parse(JSON.stringify(this.c)) };
   }
   emit() { this.cb.state(this.state()); }
@@ -1024,6 +1033,11 @@ class Sim {
       const sum = m => D.filter(d => !m || +d[0].slice(3) === m).reduce((a, d) => a.map((v, i) => v + d[i + 1]), [0, 0, 0, 0]);
       const pm = mm === 1 ? 12 : mm - 1, prev = sum(pm).map((v, i) => v + [31, 29, 31 * 14400, 29 * 14400][i]), mo = sum(mm), b = new Date(Date.now() - 45 * 864e5);
       return { t: 'x', td: T, mo, pm: prev, all: mo.map((v, i) => v + prev[i]), since: pad(b.getDate()) + '.' + pad(b.getMonth() + 1) + '.' + b.getFullYear(), mn: [mm, pm], d: D, us: [[300, 240], [312, 246]], dm: 0, lu: 'http://192.168.1.50', lp: this.pin, ad: 1 };
+    }
+    if (c === 'fu') {
+      if (this.s.some(running)) return R(0, 'Сначала дождитесь конца работы или остановите станции: обновлять можно, когда они стоят', 22);
+      this.up = 0; const t = setInterval(() => { this.up += 4; if (this.up > 100) { clearInterval(t); this.up = undefined; this.fw = UI.fw.v; } }, 180);
+      return R(1, 'Обновление началось');
     }
     if (c === 'np') { this.pin = String(100000 + Math.floor(Math.random() * 900000)); return R(1, 'Новый код создан, на всех устройствах нужно войти заново'); }
     if (c === 'rn') { const nv = Math.max(0, Math.min(60, this.rem + parseInt(v, 10))); if (nv === this.rem) return R(0, 'Это предельное значение', 22); this.rem = nv; return R(1, nv ? 'Напоминание через ' + nv + ' мин' : 'Напоминания выключены'); }
@@ -1120,7 +1134,7 @@ $('#menuBtn .ti').innerHTML = I.menu;
 $('#stopAll').innerHTML = I.stop + '<span>Стоп обеих станций</span>';
 // Боковое меню: экран, название, значок, только для администратора
 const MENU = [['st', 'Управление', I.tank], ['gen', 'Свет, вентиляция, общий слив', I.bulb], '-Настройка', ['flt', 'Поплавки', I.float], ['prt', 'Защиты и реле', I.shield],
-  ['h2', 'Водород', I.wind], ['tim', 'Таймеры', I.timer, 1], '-Ещё', ['alg', 'Алгоритм работы', I.steps], ['sta', 'Статистика', I.chart], ['net', 'Без интернета', I.wifi], ['log', 'Журнал', I.list], ['usr', 'Сотрудники', I.users, 1]];
+  ['h2', 'Водород', I.wind], ['tim', 'Таймеры', I.timer, 1], '-Ещё', ['alg', 'Алгоритм работы', I.steps], ['sta', 'Статистика', I.chart], ['net', 'Без интернета', I.wifi], ['log', 'Журнал', I.list], ['usr', 'Сотрудники', I.users, 1], ['upd', 'Обновление', I.down, 1]];
 $('#menu').innerHTML = MENU.map((m, i) => typeof m === 'string' ? `<div class="dr-s">${m.slice(1)}</div>` :
   `<button class="mi${m[3] ? ' adm' : ''}${m[0] === 'st' ? ' on' : ''}" data-go="${m[0]}" style="animation-delay:${i * .03}s"><i class="dic">${m[2]}</i><span class="rt"><b>${m[1]}</b><span></span></span>${m[0] === 'usr' ? '<i class="badge"></i>' : ''}</button>`).join('');
 const VH = (t, d, right) => `<div class="vh"><button class="icb" data-go="st" aria-label="Назад">${I.back}</button><div><h2>${t}</h2><p>${d}</p></div>${right || ''}</div>`;
@@ -1453,6 +1467,7 @@ function renderTop() {
   mi('sta', 'Циклы и часы работы');
   mi('net', 'Управление через Wi-Fi цеха');
   mi('log', 'Все события и команды');
+  mi('upd', S.up !== undefined ? 'Загружается: ' + S.up + ' %' : fwNew(S) ? 'Есть новая версия ' + UI.fw.v : 'Версия ' + (S.fw || '—'), S.up !== undefined || fwNew(S) ? 'w' : '');
   mi('usr', S.rq ? 'Просят доступ: ' + S.rq : 'Доступ к пульту', S.rq ? 'w' : '');
   if (MODE === 'live' && link && link.phase === 'ok') { const net = $('#net'); setCls(net, 'net', S.dm ? 'demo' : 'ok'); txt($('span', net), S.dm ? 'Демо' : 'Онлайн'); }
   htm($('#g-sys'), (MODE === 'demo' ? '<b>Демонстрация</b>, настоящих реле нет<br>' : S.dm ? '<b>Демо-режим контроллера</b>, реле не включаются<br>' : '') + 'Пульт ESP32 ' + esc(S.fw || '—') + ' · Mega ' + esc(S.mv || '—') + (S.tm ? '<br>Данные на ' + esc(S.tm) : ''));
@@ -1606,6 +1621,35 @@ function renderStats() {
     : `<div class="card"><div class="al info">${I.wifi}<span>${X.dm ? 'Это проверочный бот. Адрес и код появятся, когда заработает ваша ESP32' : 'ESP32 ещё не подключилась к Wi-Fi цеха'}</span></div></div>`));
 }
 
+// ---- обновление прошивки ESP32 ----------------------------------------------------------
+const vcmp = (a, b) => { const x = String(a || '').split('.'), y = String(b || '').split('.'); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
+const fwNew = S => !!(UI.fw && S.fw && vcmp(UI.fw.v, S.fw) > 0);
+async function loadFw() {
+  try { const r = await fetch('fw/esp32.json?t=' + Date.now(), { cache: 'no-store' }); const j = r.ok ? await r.json() : null; UI.fw = j && /^[\d.]+$/.test(j.v) ? j : null; UI.fwErr = !UI.fw; }
+  catch (e) { UI.fwErr = true; }
+  if (UI.S) render();
+}
+function renderUpd() {
+  const S = UI.S, v = $('#v-upd'), stale = document.body.classList.contains('stale');
+  if (S.up !== undefined) UI.upTo = UI.fw ? UI.fw.v : '?';                            // запомнить, чего ждём после перезапуска
+  else if (UI.upTo && S.ue) UI.upTo = '';
+  else if (UI.upTo && !stale && UI.fw && S.fw === UI.upTo) { UI.upTo = ''; hap.ok(); toast('ok', 'ESP32 обновлена до версии ' + S.fw); }
+  const old = !S.fw || vcmp(S.fw, '0.8') < 0, isNew = fwNew(S), work = S.s.some(x => running(x) || x.tr || x.wa) || !!S.pu;
+  let b;
+  if (S.up !== undefined && S.up < 100 && !stale) b = `<h3>${I.down}Загружается версия ${esc(UI.upTo)}</h3><div class="upb"><i style="width:${Math.max(3, S.up)}%"></i></div><p class="note">Загружено ${S.up} %. Не выключайте питание ESP32.</p>`;
+  else if (UI.upTo) b = `<h3>${I.refresh}ESP32 перезапускается</h3><div class="upb wait"><i></i></div><p class="note">Пульт сам вернётся примерно через минуту.</p>`;
+  else if (isNew) b = `<h3>${I.down}Есть новая версия ${esc(UI.fw.v)}</h3><ul class="upl">${(UI.fw.new || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` +
+    (old ? `<div class="al warn">${I.alert}<span>Эту версию ESP32 можно обновить только кабелем. Дальше будет хватать кнопки.</span></div>`
+      : work ? `<div class="al warn">${I.hour}<span>Станция работает. Обновить можно, когда обе станции стоят</span></div>`
+      : `<button class="btn primary" data-act="fu:0">${I.down}<span>Обновить</span></button>`);
+  else b = UI.fwErr ? `<div class="al warn">${I.alert}<span>Не удалось проверить, есть ли новая версия</span></div>` : UI.fw ? `<div class="al info">${I.check}<span>Стоит последняя версия</span></div>` : '<div class="empty">Проверяю…</div>';
+  htm(v, VH('Обновление', 'Новая версия через интернет') + (S.ue && !UI.upTo ? `<div class="card"><div class="al bad">${I.alert}<span>Прошлое обновление не выполнено: ${esc(S.ue)}</span></div></div>` : '') +
+    `<div class="card">${b}</div>
+    <div class="card"><h3>${I.list}Что стоит сейчас</h3><div class="rowl"><i class="dic">${I.wifi}</i><div class="rt"><b>ESP32, версия ${esc(S.fw || '—')}</b><span>Пульт и Telegram, обновляется здесь</span></div></div>
+      <div class="rowl"><i class="dic">${I.shield}</i><div class="rt"><b>Mega, версия ${esc(S.mv || '—')}</b><span>Логика и защиты, обновляется кабелем</span></div></div>
+      <p class="note">Настройки, сотрудники и статистика сохраняются. Если новая версия не выйдет на связь, ESP32 сама вернёт прежнюю.</p></div>`);
+}
+
 // ---- журнал -------------------------------------------------------------------------
 function buildLog() {
   $('#v-log').innerHTML = `${VH('Журнал', 'Все события, новые сверху', `<button class="icb" id="logRef">${I.refresh}</button>`)}<div id="logList"></div>`;
@@ -1746,6 +1790,7 @@ function render() {
   renderGen();
   renderSet();
   renderAlg();
+  renderUpd();
 }
 setInterval(() => {                         // таймер идёт плавно между сообщениями установки
   if (!UI.S || document.hidden) return;
@@ -1791,6 +1836,7 @@ function go(v) {
   if (v === 'log') loadLog(false);
   if (v === 'usr') loadUsers();
   if (v === 'sta' || v === 'net') loadStats();
+  if (v === 'upd') loadFw();
   if (v === 'flt') { UI.flSt = UI.st; renderSet(); }
 }
 $('#menuBtn').addEventListener('click', () => drawer(true));
@@ -1876,6 +1922,7 @@ function confirmFor(a) {
   if (c === 'mv' && p[2] === '1') return { t: 'Начать слив станции ' + n + '?', d: 'Трансформатор, вода и соль выключатся, кран слива откроется. Закроется он по кнопке «Стоп».', b: 'Слить', k: 'warn', i: I.drain };
   if (c === 'cd' && p[2] === '1') return { t: 'Открыть общий кран слива?', d: 'Жидкость из общей линии уйдёт в слив.', b: 'Открыть', k: 'warn', i: I.drain };
   if (c === 'rl' && p[2] === '0') return { t: 'Не учитывать это реле?', d: relKind(+n) + ', ' + RELAYS[+n][0].toLowerCase().replace(' в', ' В') + '. ' + RELAYS[+n][2], b: 'Не учитывать', k: 'danger', i: I.shield };
+  if (c === 'fu') return { t: 'Обновить ESP32 до ' + (UI.fw ? UI.fw.v : '') + '?', d: 'Пульт пропадёт примерно на минуту и вернётся сам. Не выключайте питание ESP32.', b: 'Обновить', k: 'primary', i: I.down };
   if (c === 'np') return { t: 'Создать новый код?', d: 'Старый код перестанет работать, на всех телефонах и компьютерах нужно будет войти заново.', b: 'Создать', k: 'warn', i: I.lock };
   if (c === 'ux') return { t: 'Удалить сотрудника?', d: 'Он потеряет доступ к пульту.', b: 'Удалить', k: 'danger', i: I.users };
   return null;
@@ -2008,6 +2055,7 @@ const CB = {
     if (UI.S && UI.ready) renderTop();
   },
   welcome(m) {
+    if (m.r === 2) loadFw();
     const prev = UI.role;
     UI.role = m.r; UI.name = m.n || UI.name; UI.uid = m.u || UI.uid;
     if (m.r <= 0) {
