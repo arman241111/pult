@@ -785,6 +785,8 @@ class Link {
 // ============================================================================
 //  Демонстрация: модель установки прямо в странице
 // ============================================================================
+// Сколько в демо длятся кран, набор соли, набор воды и слив, секунд (у настоящей установки зависит от насоса и труб)
+const VALVE_SEC = 3, SALT_SEC = 300, WATER_SEC = 240, DRAIN_SEC = 300;
 class Sim {
   constructor(cb) {
     this.cb = cb; this.n = 0;
@@ -792,66 +794,73 @@ class Sim {
     this.g = { mn: 0, ma: 0, cd: 2, cf: 0, li: 5, al: 0, cdT: 0, cdGoal: 2, vent: 0 };
     this.s = [this.mk(1), this.mk(2)];
     const a = this.s[0];
-    Object.assign(a, { g: 11, lv: 3, rm: 240 * 60 * 0.38, tr: 1, h: 236, hm: 248, cy: 2 * 3600 + 31 * 60 });
+    Object.assign(a, { g: 11, vol: 80, lv: 3, rm: 240 * 60 * 0.38, tr: 1, h: 236, hm: 248, cy: 240 * 60 * 0.62 + 550 });
     this.users = [[7000000001, 2, 'Администратор'], [7000000002, 1, 'Оператор смены']];
     this.req = [[7000000003, 'Новый сотрудник']];
     this.log = [];
     const t0 = Date.now() - 3 * 3600e3;
-    [['Пульт ESP32 запущен', 0], ['Бот на связи', 1], ['Администратор: Пуск станции 1, выполнено', 52], ['Станция 1: этап «Набор соли»', 53],
-     ['Станция 1: этап «Набор воды»', 58], ['Станция 1: этап «Электролиз»', 62], ['Запрос доступа: Новый сотрудник (ID 7000000003)', 140]]
+    [['Пульт ESP32 запущен', 0], ['Бот на связи', 1], ['Администратор: Пуск станции 1, выполнено', 22], ['Станция 1: этап «Набор соли»', 22.1],
+     ['Станция 1: этап «Набор воды»', 27.2], ['Станция 1: этап «Электролиз»', 31.2], ['Запрос доступа: Новый сотрудник (ID 7000000003)', 140]]
       .forEach(([t, m]) => this.log.push(this.stamp(t0 + m * 60e3) + '  ' + t));
-    this.last = performance.now();
+    this.last = this.now = Date.now();
     setInterval(() => this.step(), 250);
     setTimeout(() => cb.welcome({ t: 'w', r: 2, n: TGUSER ? (TGUSER.first_name + (TGUSER.last_name ? ' ' + TGUSER.last_name : '')) : 'Гость', u: TGUSER ? TGUSER.id : 0 }), 900);
     setTimeout(() => this.emit(), 1300);
   }
-  mk(n) { return { n, m: 2, g: 0, p: 0, r: 0, rm: 240 * 60, lv: -1, sp: 2, dp: 2, sf: 0, df: 0, h: 70 + n * 9, tr: 0, wa: 0, tc: 1, hx: 0, hh: 0, fw: 0, cy: -1, hm: 0, pz: 0, t: 0, mvS: 0, mvD: 0, goalS: 2, goalD: 2, mp: 0 }; }
+  mk(n) { return { n, m: 2, g: 0, p: 0, r: 0, rm: 240 * 60, lv: -1, sp: 2, dp: 2, sf: 0, df: 0, h: 70 + n * 9, tr: 0, wa: 0, tc: 1, hx: 0, hh: 0, fw: 0, cy: -1, hm: 0, pz: 0, t: 0, vol: 0, vs: 0, vd: 0, gs: 0, gd: 0, mp: 0 }; }
   stamp(ms) { const d = new Date(ms); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
-  note(t) { this.log.push(this.stamp(Date.now()) + '  ' + t); if (this.log.length > 400) this.log.shift(); }
+  note(t) { this.log.push(this.stamp(this.now) + '  ' + t); if (this.log.length > 400) this.log.shift(); }
   pumpOwner() { for (const x of this.s) if (x.m !== 0 && !x.p && x.g === 4) return x.n; return 0; }
   setStage(x, g) { x.g = g; x.t = 0; if (g !== 5 && g !== 2) this.note('Станция ' + x.n + ': этап «' + STAGES[g] + '»'); }
   step() {
-    const now = performance.now(), dt = Math.min(1, (now - this.last) / 1000); this.last = now;
-    for (const x of this.s) this.stepSt(x, dt);
-    const g = this.g;
-    if (g.cd !== g.cdGoal) { g.cdT += dt; if (g.cdT > 1.6) g.cd = g.cdGoal; }
-    this.tick = (this.tick || 0) + dt;
+    // Время настоящее: секунда к секунде. Если телефон усыплял страницу, прожитое время досчитывается.
+    const real = Date.now();
+    let left = Math.max(0, Math.min(12 * 3600, (real - this.last) / 1000));
+    this.tick = (this.tick || 0) + left;
+    this.last = real;
+    while (left > 0) {
+      const dt = Math.min(0.25, left);
+      left -= dt; this.now = real - left * 1000;
+      for (const x of this.s) this.stepSt(x, dt);
+      const g = this.g;
+      if (g.cd !== g.cdGoal) { g.cdT += dt; if (g.cdT >= VALVE_SEC) g.cd = g.cdGoal; }
+      g.vent = this.s.some(x => x.tr) ? this.c.va * 60 : Math.max(0, g.vent - dt);
+    }
     if (this.tick >= 1) { this.tick = 0; this.emit(); }
   }
   stepSt(x, dt) {
     x.t += dt;
-    if (x.mvS) { x.mvS -= dt; if (x.mvS <= 0) { x.mvS = 0; x.sp = x.goalS; } }
-    if (x.mvD) { x.mvD -= dt; if (x.mvD <= 0) { x.mvD = 0; x.dp = x.goalD; } }
+    // краны едут 3 секунды, уровень меняется от насоса, воды и слива
+    x.vs = Math.max(0, Math.min(1, x.vs + (x.gs ? dt : -dt) / VALVE_SEC)); x.sp = x.vs >= 1 ? 1 : x.vs <= 0 ? 2 : 0;
+    x.vd = Math.max(0, Math.min(1, x.vd + (x.gd ? dt : -dt) / VALVE_SEC)); x.dp = x.vd >= 1 ? 1 : x.vd <= 0 ? 2 : 0;
+    const pump = x.m === 0 ? x.mp : !x.p && x.g === 4;
+    x.vol += ((pump && x.vs > 0.5 ? 40 / SALT_SEC : 0) + (x.wa ? 40 / WATER_SEC : 0) - (x.vd > 0.5 && (x.m === 0 || !x.p) ? 80 / DRAIN_SEC : 0)) * dt;
+    x.vol = Math.max(0, Math.min(100, x.vol));
+    x.lv = x.vol >= 80 ? 3 : x.vol >= 40 ? 2 : x.vol >= 20 ? 1 : x.vol >= 2 ? 0 : -1;
     const thr = this.c.h2[x.n - 1];
-    const target = Date.now() < (x.gas || 0) ? thr + 45 : x.tr ? thr * 0.52 + Math.sin(Date.now() / 9000 + x.n) * 22 : 66 + x.n * 7;
+    const target = this.now < (x.gas || 0) ? thr + 45 : x.tr ? thr * 0.52 + Math.sin(this.now / 9000 + x.n) * 22 : 66 + x.n * 7;
     x.h += (target - x.h) * Math.min(1, dt * 0.25) + (Math.random() - 0.5) * 3;
     if (x.tr && x.h > x.hm) x.hm = Math.round(x.h);
     x.hh = x.h >= thr ? 1 : 0;
     if (x.cy >= 0) x.cy += dt;
-    if (x.m === 0) {
-      if (x.wa && x.lv < 3 && x.t > 3) { x.lv++; x.t = 0; }
-      if (x.mp && x.sp === 1 && x.lv < 2 && x.t > 2) { x.lv++; x.t = 0; }
-      if (x.dp === 1 && x.lv >= 0 && x.t > 1.5) { x.lv--; x.t = 0; }
-      return;
-    }
-    if (x.p) return;
-    const mv = (k, goal) => { if (k === 's') { x.goalS = goal; x.sp = 0; x.mvS = 1.4; } else { x.goalD = goal; x.dp = 0; x.mvD = 1.4; } };
+    if (x.m === 0 || x.p) return;
+    const busy = () => this.s.some(o => o !== x && o.m !== 0 && o.g === 4 && !o.p);
     switch (x.g) {
-      case 1: if (x.t < 0.05) mv('d', 2); if (!x.mvD && x.t > 1.5) this.setStage(x, this.s.some(o => o !== x && o.g === 4 && !o.p) ? 2 : 3); break;
-      case 2: if (!this.s.some(o => o !== x && o.g === 4 && !o.p)) this.setStage(x, 3); break;
-      case 3: if (x.t < 0.05) mv('s', 1); if (!x.mvS && x.t > 1.5) this.setStage(x, 4); break;
-      case 4: if (x.t > 1.8) { x.lv++; x.t = 0.01; if (x.lv >= 2) this.setStage(x, 5); } break;
-      case 5: if (x.t > 0.6) this.setStage(x, 6); break;
-      case 6: if (x.t < 0.05) mv('s', 2); if (!x.mvS && x.t > 1.5) this.setStage(x, x.m === 1 ? 7 : 8); break;
-      case 8: x.wa = 1; if (x.t > 3.2) { x.lv = 3; x.wa = 0; this.setStage(x, x.m === 1 ? 9 : 10); } break;
-      case 10: if (x.t > 2.5) { this.setStage(x, 11); x.tr = 1; } break;
-      case 11: x.tr = 1; x.rm -= dt * 60;
+      case 1: x.gd = 0; if (x.vd <= 0) this.setStage(x, busy() ? 2 : 3); break;
+      case 2: if (!busy()) this.setStage(x, 3); break;
+      case 3: x.gs = 1; if (x.vs >= 1) this.setStage(x, 4); break;
+      case 4: if (x.lv >= 2) this.setStage(x, 5); break;
+      case 5: if (x.t >= 1) this.setStage(x, 6); break;
+      case 6: x.gs = 0; if (x.vs <= 0) this.setStage(x, x.m === 1 ? 7 : 8); break;
+      case 8: x.wa = 1; if (x.lv >= 3) { x.wa = 0; this.setStage(x, x.m === 1 ? 9 : 10); } break;
+      case 10: if (x.t >= 3) { this.setStage(x, 11); x.tr = 1; } break;
+      case 11: x.tr = 1; x.rm -= dt;
         if (x.rm <= 0) { x.rm = 0; x.tr = 0; this.setStage(x, 12); this.note('Станция ' + x.n + ': электролиз завершён'); this.cb.toast && this.cb.toast('ok', 'Станция ' + x.n + ': электролиз завершён'); }
         break;
-      case 13: if (x.t < 0.05) mv('d', 1); if (!x.mvD && x.t > 1.5) this.setStage(x, 14); break;
-      case 14: if (x.t > 1.3) { x.lv--; x.t = 0.01; if (x.lv < 0) this.setStage(x, 15); } break;
-      case 15: if (x.t > 2.5) this.setStage(x, 16); break;
-      case 16: if (x.t < 0.05) mv('d', 2); if (!x.mvD && x.t > 1.5) { this.setStage(x, 0); x.rm = this.c.el * 60; x.cy = -1; this.note('Станция ' + x.n + ': слив завершён, бочка готова к новому циклу'); } break;
+      case 13: x.gd = 1; if (x.vd >= 1) this.setStage(x, 14); break;
+      case 14: if (x.lv < 0) this.setStage(x, 15); break;
+      case 15: if (x.t >= this.c.tt) this.setStage(x, 16); break;
+      case 16: x.gd = 0; if (x.vd <= 0) { this.setStage(x, 0); x.rm = this.c.el * 60; x.cy = -1; this.note('Станция ' + x.n + ': слив завершён, бочка готова к новому циклу'); } break;
     }
   }
   state() {
@@ -861,15 +870,15 @@ class Sim {
     const fcp = s => this.c.fc[s].reduce((a, v, l) => a | (v << (l * 2)), 0);
     const st = this.s.map((x, i) => {
       let fr = 0; for (let l = 0; l <= x.lv && l < 4; l++) fr |= 3 << (l * 2);
-      return { n: x.n, m: x.m, g: x.g, p: x.p, r: x.r, rm: Math.round(x.rm), fr, fw: x.fw, fc: fcp(i), sp: x.sp, sf: x.sf, dp: x.dp, df: x.df,
+      return { n: x.n, m: x.m, g: x.g, p: x.p, r: x.r, rm: Math.ceil(x.rm), fr, fw: x.fw, fc: fcp(i), sp: x.sp, sf: x.sf, dp: x.dp, df: x.df,
                h: Math.max(0, Math.round(x.h)), ht: this.c.h2[i], hh: x.hh, hx: x.hx, tc: x.tc, tr: x.tr, wa: x.wa || (x.m === 0 && x.wa) ? 1 : 0,
-               cy: x.cy < 0 ? -1 : Math.round(x.cy), hm: x.hm, pz: x.pz };
+               cy: x.cy < 0 ? -1 : Math.floor(x.cy), hm: x.hm, pz: x.pz };
     });
     const d = new Date();
     const al = g.al;
     const ok = !al && !g.cf && st.every(x => x.tc && !x.sf && !x.df && !x.hx && !x.hh && !x.fw);
     return { t: 's', tm: pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()),
-             fw: '0.3', mv: '1.0', hs: 1, lk: 1, ok: ok ? 1 : 0, dm: 1, al, wd: 1, es: 1, pu, po: own, ve: anyTr || g.mn ? 1 : 0, ac: anyTr || g.ma ? 1 : 0,
+             fw: '0.4', mv: '0.1', hs: 1, lk: 1, ok: ok ? 1 : 0, dm: 1, al, wd: 1, es: 1, pu, po: own, ve: anyTr || g.mn || g.vent > 0 ? 1 : 0, ac: anyTr || g.ma ? 1 : 0,
              mp: this.s.some(x => x.mp) ? 1 : 0, mn: g.mn, ma: g.ma, cd: g.cd, cf: g.cf, li: g.li, rq: this.req.length, s: st, c: JSON.parse(JSON.stringify(this.c)) };
   }
   emit() { this.cb.state(this.state()); }
@@ -925,7 +934,8 @@ class Sim {
     if (c === 'md') {
       const m = v === 'A' ? 2 : v === 'S' ? 1 : 0;
       if (running(x) && m === 0) return fail('Режим ' + st + ': ' + MODES[m], 21);
-      x.m = m; if (m === 0) { x.p = 0; x.tr = 0; x.wa = 0; }
+      const was = x.m;
+      x.m = m; if (m === 0) { x.p = 0; x.tr = 0; x.wa = 0; } else if (was === 0) { x.mp = 0; x.wa = 0; x.tr = 0; x.gs = 0; x.gd = 0; }
       return done('Режим ' + st + ': ' + MODES[m]);
     }
     if (c === 'go' || c === 'goc') {
@@ -940,15 +950,15 @@ class Sim {
     }
     if (c === 'st') { if (!running(x)) return fail('Стоп ' + st, 20); x.p = 1; x.r = 1; x.tr = 0; x.wa = 0; x.pz++; return done('Стоп ' + st); }
     if (c === 'nx') { if (x.g === 7) this.setStage(x, 8); else if (x.g === 9) this.setStage(x, 10); else return fail('«Далее», станция ' + n, 20); return done('«Далее», станция ' + n); }
-    if (c === 'dr') { if (x.m === 0) return fail('Слив ' + st, 20); x.p = 0; x.r = 0; x.tr = 0; x.wa = 0; this.setStage(x, 13); return done('Слив ' + st); }
-    if (c === 'rs') { x.p = 0; x.r = 0; x.tr = 0; x.wa = 0; x.mp = 0; x.rm = this.c.el * 60; x.cy = -1; this.setStage(x, 0); return done('Сброс ' + st); }
+    if (c === 'dr') { if (x.m === 0) return fail('Слив ' + st, 20); x.p = 0; x.r = 0; x.tr = 0; x.wa = 0; x.gs = 0; this.setStage(x, 13); return done('Слив ' + st); }
+    if (c === 'rs') { x.p = 0; x.r = 0; x.tr = 0; x.wa = 0; x.mp = 0; x.gs = 0; x.gd = 0; x.rm = this.c.el * 60; x.cy = -1; this.setStage(x, 0); return done('Сброс ' + st); }
     if (['ms', 'mv', 'mw', 'mt', 'mp'].includes(c)) {
       const names = { ms: 'Кран соли ', mv: 'Кран слива ', mw: 'Клапан воды ', mt: 'Трансформатор ', mp: 'Насос соли вручную' };
       const on = v === '1';
       const lbl = c === 'mp' ? names.mp + ': ' + (on ? 'включить' : 'выключить') : names[c] + st + ': ' + (c === 'ms' || c === 'mv' ? (on ? 'открыть' : 'закрыть') : (on ? 'включить' : 'выключить'));
       if (x.m !== 0) return fail(lbl, 20);
-      if (c === 'ms') { x.goalS = on ? 1 : 2; x.sp = 0; x.mvS = 1.4; }
-      if (c === 'mv') { x.goalD = on ? 1 : 2; x.dp = 0; x.mvD = 1.4; }
+      if (c === 'ms') x.gs = on ? 1 : 0;
+      if (c === 'mv') x.gd = on ? 1 : 0;
       if (c === 'mw') { x.wa = on ? 1 : 0; x.t = 0; }
       if (c === 'mt') { if (on && x.lv < 1) return fail(lbl, 11); x.tr = on ? 1 : 0; }
       if (c === 'mp') { if (on && x.sp !== 1) return fail(lbl, 25); x.mp = on ? 1 : 0; x.t = 0; }
@@ -1083,10 +1093,30 @@ function tween(el, to, fmt, dur = 900) {
 }
 
 // ---- остаток времени с учётом прошедшего после получения состояния ---------------
+const counting = x => x.g === 11 && !x.p && x.m !== 0 && !!x.tr;   // Mega считает время, только пока включён трансформатор
 function remainOf(x) {
-  if (x.g === 11 && !x.p && x.m !== 0) return Math.max(0, x.rm - (Date.now() - UI.at) / 1000);
+  if (counting(x) && x.endAt) return Math.max(0, Math.ceil((x.endAt - Date.now()) / 1000));
   return x.rm;
 }
+// Установка присылает целые секунды и с небольшой задержкой. Чтобы отсчёт шёл ровно секунда в секунду,
+// помним момент окончания и уточняем его, а не начинаем счёт заново с каждым сообщением.
+function anchorTimes(S, prev) {
+  const now = Date.now();
+  S.s.forEach((x, i) => {
+    const o = prev && prev.s[i];
+    if (counting(x)) {
+      const e = now + x.rm * 1000, q = o && counting(o) ? o.endAt : 0;
+      x.endAt = q && e >= q && e - q < 2500 ? q : e;
+    }
+    if (x.cy >= 0) {
+      const b = now - x.cy * 1000, q = o && o.cy >= 0 ? o.begAt : 0;
+      x.begAt = q && b >= q && b - q < 2500 ? q : b;
+    }
+  });
+}
+const cycleOf = x => x.begAt ? Math.max(0, Math.floor((Date.now() - x.begAt) / 1000)) : x.cy;
+// подпись под этапом набора и слива: сколько идёт цикл
+const stageSub = x => x.g === 10 ? 'прогрев, вентиляция' : x.cy >= 0 ? 'цикл идёт <b>' + hms(cycleOf(x)) + '</b>' : 'выполняется';
 function etaText(x, rem) {
   const S = UI.S;
   let h, m, s;
@@ -1145,7 +1175,7 @@ function renderStation(i) {
   else if (x.g === 7 || x.g === 9) { top_ = 'Ожидание'; main = 'Далее'; sm = true; sub = x.g === 7 ? 'перед набором воды' : 'перед электролизом'; tone = 2; prog = x.g === 7 ? .35 : .6; }
   else {
     const grp = x.g === 1 ? 'Подготовка' : x.g <= 6 ? 'Соль' : x.g <= 8 ? 'Вода' : x.g === 10 ? 'Электролиз' : 'Слив';
-    top_ = x.p ? 'Пауза' : grp; main = STAGES[x.g]; sm = true; sub = x.p ? (REASONS[x.r] || '') : x.g === 10 ? 'прогрев, вентиляция' : 'выполняется'; spin = !x.p; tone = x.p ? 2 : 0;
+    top_ = x.p ? 'Пауза' : grp; main = STAGES[x.g]; sm = true; sub = x.p ? (REASONS[x.r] || '') : stageSub(x); spin = !x.p; tone = x.p ? 2 : 0;
   }
   if (x.p && x.g !== 11) sub = REASONS[x.r] || 'пауза';
   txt(o.rtop, top_);
@@ -1245,7 +1275,7 @@ function renderTop() {
   setCls(b, 'banner', k);
   htm($('.bi', b), ic); txt($('b', b), t); txt($('.bt span', b), d);
   const chips = [];
-  if (MODE === 'demo') chips.push('<span class="chip c-violet">' + I.info + 'Демонстрация, время ускорено</span>');
+  if (MODE === 'demo') chips.push('<span class="chip c-violet">' + I.info + 'Демонстрация, время настоящее</span>');
   else if (S.dm) chips.push('<span class="chip c-violet">' + I.info + 'Демо-режим контроллера: реле не включаются</span>');
   if (!S.wd) chips.push('<span class="chip c-amber">' + I.hour + 'Датчики водорода прогреваются</span>');
   htm($('#chips'), chips.join(''));
@@ -1444,7 +1474,9 @@ function render() {
 setInterval(() => {                         // таймер идёт плавно между сообщениями установки
   if (!UI.S || document.hidden) return;
   UI.S.s.forEach((x, i) => {
-    if (x.g !== 11 || x.p || x.m === 0) return;
+    if (x.p || x.m === 0) return;
+    if (x.g && x.g !== 11 && x.g !== 7 && x.g !== 9 && x.g !== 12) { htm(E[i].rsub, stageSub(x)); return; }
+    if (x.g !== 11) return;
     const o = E[i], rem = remainOf(x), total = UI.S.c ? UI.S.c.el * 60 : 0;
     txt(o.rmain, hms(rem));
     htm(o.rsub, 'готово <b>' + etaText(x, rem) + '</b>');
@@ -1454,7 +1486,7 @@ setInterval(() => {                         // таймер идёт плавн�
       sty(o.rhead, 'transform', 'rotate(' + (prog * 360).toFixed(1) + 'deg)');
     }
   });
-}, 1000);
+}, 100);
 
 // ---- вкладки, станции, свайп -------------------------------------------------------------
 const VIEWS = ['st', 'gen', 'log', 'set'];
@@ -1696,6 +1728,7 @@ const CB = {
   },
   state(m) {
     const rq0 = UI.S ? UI.S.rq : m.rq;
+    anchorTimes(m, UI.S);
     UI.S = m; UI.at = Date.now();
     if (m.rq !== rq0 && UI.view === 'set') loadUsers();
     render();
