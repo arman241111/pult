@@ -61,14 +61,15 @@ i{font-style:normal}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 main{flex:1;position:relative;min-height:0}
-.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:2px 16px calc(176px + var(--sb));opacity:0;visibility:hidden;transform:translate3d(30px,0,0);transition:opacity .3s var(--ease),transform .45s var(--ease),visibility 0s .45s;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:2px 16px calc(92px + var(--sb));opacity:0;visibility:hidden;transform:translate3d(30px,0,0);transition:opacity .3s var(--ease),transform .45s var(--ease),visibility 0s .45s;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .view::-webkit-scrollbar{display:none}
 .view>*,.abar>*{transition:opacity .5s var(--ease),filter .5s var(--ease)}
 body.stale .view>*:not(.banner),body.stale .abar>*{opacity:.45;filter:grayscale(.7)}
 .view.back{transform:translate3d(-30px,0,0)}
 .view.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease) .05s,transform .6s var(--ease) .05s,visibility 0s}
-#v-gen,#v-log,#v-set{padding-bottom:calc(104px + var(--sb))}
-.vh{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 2px}
+.view.pg{padding-bottom:calc(30px + var(--sb))}
+.vh{display:flex;align-items:center;gap:12px;margin:8px 0 2px}
+.vh>div{flex:1;min-width:0}
 .vh h2{font-size:24px;font-weight:800;letter-spacing:-.3px}
 .vh p{color:var(--muted);font-size:13px;margin-top:2px}
 .icb{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(148,163,184,.1);border:1px solid var(--line);transition:transform .2s var(--ease)}
@@ -117,6 +118,9 @@ body.stale .view>*:not(.banner),body.stale .abar>*{opacity:.45;filter:grayscale(
 .seg>button{position:relative;z-index:1;height:40px;border-radius:12px;font-size:14px;font-weight:650;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px;transition:color .3s;white-space:nowrap;padding:0 4px}
 .seg>button.on{color:var(--text)}
 .seg>.pill{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;border-radius:12px;background:linear-gradient(180deg,rgba(148,163,184,.24),rgba(148,163,184,.12));border:1px solid var(--line2);box-shadow:0 8px 18px -8px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .55s var(--spring),background .45s,border-color .45s}
+#stsw{margin-top:8px}
+#stsw>button{height:36px}
+.seg.mode{margin-top:0}
 .seg.sm{margin-top:0;padding:3px;border-radius:13px}
 .seg.sm>button{height:32px;font-size:12.5px;border-radius:10px}
 .seg.sm>.pill{top:3px;bottom:3px;left:3px;border-radius:10px}
@@ -145,9 +149,9 @@ body.stale .view>*:not(.banner),body.stale .abar>*{opacity:.45;filter:grayscale(
 .stage{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:750;min-width:0}
 .stage span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage .dot{width:10px;height:10px}
-.hero-body{display:grid;grid-template-columns:122px 1fr;align-items:center;gap:6px;margin-top:4px}
-.tank{width:122px;height:180px;overflow:visible}
-.ringbox{position:relative;width:100%;max-width:188px;aspect-ratio:1/1;justify-self:center}
+.hero-body{display:grid;grid-template-columns:106px 1fr;align-items:center;gap:6px;margin-top:4px}
+.tank{width:106px;height:156px;overflow:visible}
+.ringbox{position:relative;width:100%;max-width:166px;aspect-ratio:1/1;justify-self:center}
 .ring{width:100%;height:100%;overflow:visible;transition:filter .6s}
 .ring.c0{filter:drop-shadow(0 0 12px rgba(34,211,238,.35))}
 .ring.c1{filter:drop-shadow(0 0 12px rgba(52,211,153,.35))}
@@ -210,9 +214,10 @@ body.stale .view>*:not(.banner),body.stale .abar>*{opacity:.45;filter:grayscale(
 .tick{stroke:rgba(148,163,184,.45);stroke-width:1}
 
 /* этапы */
-.steps{display:flex;align-items:center;margin-top:12px;padding:10px 6px 2px}
-.step{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:62px}
-.step i{position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(148,163,184,.1);border:1px solid var(--line);color:var(--dim);transition:background .5s,color .5s,border-color .5s,box-shadow .5s,transform .5s var(--spring)}
+.steps{display:flex;align-items:center;margin-top:6px;padding:8px 6px 0}
+.pane.manual .steps{display:none}
+.step{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;width:62px}
+.step i{position:relative;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(148,163,184,.1);border:1px solid var(--line);color:var(--dim);transition:background .5s,color .5s,border-color .5s,box-shadow .5s,transform .5s var(--spring)}
 .step i svg{width:17px;height:17px}
 .step span{font-size:11px;font-weight:700;color:var(--dim);transition:color .5s;white-space:nowrap}
 .step.done i{background:rgba(52,211,153,.18);border-color:rgba(52,211,153,.45);color:var(--green)}
@@ -257,21 +262,21 @@ body.stale .view>*:not(.banner),body.stale .abar>*{opacity:.45;filter:grayscale(
 .steppr span{font-size:11.5px;color:var(--muted);padding:0 2px}
 
 /* устройства */
-.devs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.dev{position:relative;overflow:hidden;padding:13px 13px 12px;border-radius:19px;background:linear-gradient(180deg,rgba(148,163,184,.085),rgba(148,163,184,.03));border:1px solid var(--line);min-height:112px;display:flex;flex-direction:column;transition:border-color .5s,background .5s}
-.dev .dtop{display:flex;align-items:center;justify-content:space-between}
+.ctl{padding:4px 12px}
+.dev{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 0;transition:background .5s}
+.dev+.dev{border-top:1px solid var(--line)}
+.dev .rt{flex:1;min-width:0}
 .dic{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:rgba(148,163,184,.1);color:var(--muted);transition:background .5s,color .5s,box-shadow .5s}
 .dic svg{width:21px;height:21px}
-.dev b{display:block;font-size:13.5px;font-weight:700;margin-top:10px}
-.dev .dv{font-size:12.5px;color:var(--muted);margin-top:2px;transition:color .4s}
-.dev .dctl{margin-top:auto;padding-top:10px;display:none}
-.dev .dctl.on{display:flex;gap:6px}
+.dev b{display:block;font-size:14px;font-weight:700}
+.dev .dv{display:block;font-size:12px;line-height:1.25;color:var(--muted);margin-top:1px;transition:color .4s}
+.dev .dic{width:36px;height:36px;flex:none}
+.dev .dctl{display:flex;gap:6px;flex:none}
+.dev .mini{flex:none;width:62px;height:36px}
 .pane:not(.manual) .dctl .mini{opacity:.5}
 .mini.go.sel{background:rgba(52,211,153,.2);border-color:rgba(52,211,153,.5);color:#d1fae5}
-.dev.on{border-color:rgba(34,211,238,.32);background:linear-gradient(180deg,rgba(34,211,238,.12),rgba(34,211,238,.03))}
 .dev.on .dic{background:rgba(34,211,238,.2);color:#a5f3fc;box-shadow:0 0 20px -4px rgba(34,211,238,.6)}
 .dev.on .dv{color:#a5f3fc}
-.dev.bad{border-color:rgba(251,113,133,.45);background:linear-gradient(180deg,rgba(244,63,94,.14),rgba(244,63,94,.03))}
 .dev.bad .dic{background:rgba(244,63,94,.22);color:#fda4af}
 .dev.bad .dv{color:#fda4af}
 .dev.mid .dic{background:rgba(251,191,36,.18);color:var(--amber)}
@@ -279,12 +284,6 @@ body.stale .view>*:not(.banner),body.stale .abar>*{opacity:.45;filter:grayscale(
 .dev.on .dic.spinme svg{animation:spin 1.4s linear infinite}
 .dev.on .dic.zap svg{animation:zap 1.2s ease-in-out infinite}
 @keyframes zap{50%{transform:scale(1.12);filter:drop-shadow(0 0 5px #67e8f9)}}
-.flts{display:grid;grid-template-columns:auto 1fr;gap:5px 9px;margin-top:9px;align-items:center;font-size:11.5px;color:var(--muted)}
-.flts .lp{display:flex;gap:4px}
-.flts .lp i{width:9px;height:9px;border-radius:50%;background:#1a2335;border:1px solid rgba(148,163,184,.4);transition:background .4s,box-shadow .4s}
-.flts .lp i.on{background:var(--cyan);border-color:#a5f3fc;box-shadow:0 0 8px rgba(34,211,238,.8)}
-.flts .lp i.dis{background:none;border-style:dashed}
-.flts .lp i.err{background:var(--red);animation:blink .6s infinite}
 .mini{flex:1;height:34px;border-radius:11px;background:rgba(148,163,184,.12);border:1px solid var(--line);font-size:12.5px;font-weight:700;transition:transform .18s var(--ease),background .3s,border-color .3s,color .3s}
 .mini:active{transform:scale(.94)}
 .mini.sel{background:rgba(34,211,238,.18);border-color:rgba(34,211,238,.45);color:#cffafe}
@@ -294,7 +293,6 @@ body.stale .view>*:not(.banner),body.stale .abar>*{opacity:.45;filter:grayscale(
 .sw.on{background:linear-gradient(135deg,#06b6d4,#3b82f6)}
 .sw.on i{transform:translateX(20px)}
 .sw.busy i{animation:blink .7s infinite}
-.dev .sw{margin-left:0}
 
 /* общий экран */
 .rowl{display:flex;align-items:center;gap:12px;padding:11px 0}
@@ -313,12 +311,6 @@ body.stale .view>*:not(.banner),body.stale .abar>*{opacity:.45;filter:grayscale(
 .lamp.on{background:radial-gradient(120% 90% at 50% 20%,rgba(253,224,71,.28),rgba(253,224,71,.04));border-color:rgba(253,224,71,.42);color:#fef9c3}
 .lamp.on svg{color:#fde047;filter:drop-shadow(0 0 10px rgba(253,224,71,.9))}
 .lamp.busy{animation:blink .8s infinite}
-.prot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pr{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:14px;background:rgba(148,163,184,.06);border:1px solid var(--line);font-size:12.5px;font-weight:650;line-height:1.25}
-.pr i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--green);box-shadow:0 0 8px rgba(52,211,153,.8)}
-.pr.bad{background:rgba(244,63,94,.12);border-color:rgba(251,113,133,.35);color:#fecdd3}
-.pr.bad i{background:var(--red);box-shadow:0 0 8px rgba(244,63,94,.9);animation:blink .7s infinite}
-.pr.na i{background:var(--dim);box-shadow:none}
 .vbtns{display:flex;gap:8px;margin-top:4px}
 .sysinfo{text-align:center;color:var(--dim);font-size:12px;margin:18px 0 4px;line-height:1.6}
 
@@ -342,18 +334,43 @@ body.stale .view>*:not(.banner),body.stale .abar>*{opacity:.45;filter:grayscale(
 @keyframes rip{to{transform:scale(1);opacity:0}}
 
 /* нижние панели */
-.abar{position:fixed;left:0;right:0;bottom:calc(66px + var(--sb));z-index:5;padding:14px 16px 10px;display:flex;gap:10px;background:linear-gradient(180deg,rgba(5,9,19,0),rgba(5,9,19,.88) 38%);transition:transform .5s var(--ease),opacity .4s}
+.abar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:16px 16px calc(12px + var(--sb));display:flex;gap:10px;background:linear-gradient(180deg,rgba(5,9,19,0),rgba(5,9,19,.88) 38%);transition:transform .5s var(--ease),opacity .4s}
 .abar.hide{transform:translateY(26px);opacity:0;pointer-events:none}
 .abar .btn{animation:in .45s var(--ease) both}
 .abar .btn.ghost{background:#141c2f}
 .abar .btn.ic{flex:0 0 54px;padding:0}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:6px 8px calc(6px + var(--sb));background:rgba(7,11,22,.8);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);border-top:1px solid var(--line)}
-.tabs button{position:relative;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:650;color:var(--dim);transition:color .3s}
-.tabs button svg{width:23px;height:23px;transition:transform .5s var(--spring),color .3s}
-.tabs button.on{color:var(--text)}
-.tabs button.on svg{transform:translateY(-1px) scale(1.1);color:var(--cyan)}
-.tabs .ind{position:absolute;top:-1px;left:0;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--cyan),var(--blue));box-shadow:0 0 12px var(--cyan);transition:transform .55s var(--spring)}
-.tabs .hid{display:none}
+/* боковое меню */
+#menuBtn{position:relative;transition:transform .2s var(--ease)}
+#menuBtn:active{transform:scale(.92)}
+#menuBtn .badge{top:-5px;left:auto;right:-5px}
+main{transition:transform .55s var(--ease)}
+.menu main{transform:translate3d(34px,0,0)}
+.drawer{position:fixed;inset:0;z-index:15;pointer-events:none}
+.drawer.on{pointer-events:auto}
+.dr-bg{position:absolute;inset:0;background:rgba(2,6,23,.66);opacity:0;transition:opacity .4s}
+.drawer.on .dr-bg{opacity:1}
+.dr{position:absolute;left:0;top:0;bottom:0;width:min(84vw,322px);display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(12px + var(--sb));background:linear-gradient(180deg,#101a2f,#080e1c);border-right:1px solid var(--line2);border-radius:0 26px 26px 0;box-shadow:30px 0 70px -20px rgba(0,0,0,.9);transform:translate3d(-104%,0,0);visibility:hidden;transition:transform .5s var(--ease),visibility 0s .5s;overflow-y:auto;scrollbar-width:none}
+.dr::-webkit-scrollbar{display:none}
+.drawer.on .dr{transform:none;visibility:visible;transition:transform .55s var(--ease),visibility 0s}
+.dr-h{display:flex;align-items:center;gap:12px;padding:0 4px 10px}
+.dr-h .ttl b{font-size:16px}
+.dr-s{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);margin:12px 10px 4px}
+.mi{position:relative;width:100%;display:flex;align-items:center;gap:12px;padding:8px;border-radius:16px;text-align:left;border:1px solid transparent;transition:background .3s,border-color .3s,transform .2s var(--ease)}
+.mi:active{transform:scale(.975)}
+.mi .dic{flex:none}
+.mi .rt{flex:1;min-width:0}
+.mi .rt b{display:block;font-size:14.5px;font-weight:700}
+.mi .rt span{display:block;font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi .rt span:empty{display:none}
+.mi .rt span.w{color:#fde68a}
+.mi .rt span.b{color:#fda4af}
+.mi.on{background:rgba(34,211,238,.1);border-color:rgba(34,211,238,.28)}
+.mi.on .dic{background:rgba(34,211,238,.2);color:#a5f3fc}
+.mi .badge{position:static;flex:none}
+.drawer.on .mi{animation:mi .5s var(--ease) both}
+@keyframes mi{from{opacity:0;transform:translateX(-18px)}}
+.dr-f b{color:#ddd6fe}
+.dr-f{margin-top:auto;padding:14px 10px 0;color:var(--dim);font-size:11.5px;line-height:1.55}
 .badge{position:absolute;top:5px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;transform:scale(0);transition:transform .45s var(--spring);box-shadow:0 0 0 2px #070b16}
 .badge.on{transform:scale(1)}
 
@@ -397,6 +414,43 @@ body.stale .view>*:not(.banner),body.stale .abar>*{opacity:.45;filter:grayscale(
 .empty{padding:40px 10px;text-align:center;color:var(--muted);font-size:14px}
 .more{margin-top:14px}
 
+.hchip{cursor:pointer;transition:transform .2s var(--ease),background .4s,color .4s}
+.hchip:active{transform:scale(.94)}
+.chip[data-go]{white-space:normal;height:auto;min-height:26px;padding:4px 10px;text-align:left;line-height:1.25}
+.chip[data-go] svg{flex:none}
+.hchip.chip[data-go]{white-space:nowrap}
+.top .ttl span{transition:color .4s}
+.top .ttl span.ok{color:#a7f3d0}
+.top .ttl span.w{color:#fde68a}
+.top .ttl span.b{color:#fda4af}
+.view.pg .in{animation-duration:.6s}
+
+/* галочки поплавков */
+.ckrow{padding:12px 0}
+.ckrow+.ckrow{border-top:1px solid var(--line)}
+.ckrow .fh{display:flex;align-items:center;gap:9px;margin-bottom:9px;font-size:14.5px;font-weight:700}
+.ckrow .fh span{margin-left:auto;font-size:12px;font-weight:650;color:var(--muted);transition:color .4s}
+.ckrow .fh span.on{color:#a5f3fc}
+.cks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ck{display:flex;align-items:center;gap:9px;min-height:46px;padding:7px 10px;border-radius:14px;background:rgba(148,163,184,.06);border:1px solid var(--line);text-align:left;transition:background .35s,border-color .35s,opacity .35s,transform .2s var(--ease)}
+.ck:active{transform:scale(.97)}
+.ck i{width:24px;height:24px;flex:none;border-radius:8px;display:grid;place-items:center;border:1.8px solid var(--dim);color:transparent;transition:background .3s,border-color .3s,color .3s}
+.ck i svg{width:16px;height:16px;stroke-width:3;transform:scale(.4);transition:transform .4s var(--spring)}
+.ck b{display:block;font-size:13px;font-weight:700}
+.ck span span{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.ck.on{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.32)}
+.ck.on i{background:var(--green);border-color:var(--green);color:#04251a}
+.ck.on i svg{transform:none}
+.ck.act span span{color:#a5f3fc}
+.ck.err{border-color:rgba(251,113,133,.5)}
+.ck.busy{animation:blink .8s infinite}
+.rowl.off .dic{background:rgba(251,191,36,.16);color:var(--amber)}
+.rowl.off .rt span{color:#fde68a}
+.rowl.bad .rt span{color:#fda4af}
+.rowl.good .dic{background:rgba(52,211,153,.14);color:var(--green)}
+.rowl .lk{width:18px;height:18px;color:var(--dim);flex:none;margin-right:16px}
+.rowl .lk svg{width:18px;height:18px}
+
 /* настройки */
 .setrow{display:flex;align-items:center;gap:10px;padding:12px 0}
 .setrow+.setrow{border-top:1px solid var(--line)}
@@ -408,14 +462,7 @@ body.stale .view>*:not(.banner),body.stale .abar>*{opacity:.45;filter:grayscale(
 .bigval span{color:var(--muted);font-size:13px}
 .steppr.wide{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .steppr.wide button{height:42px}
-.fl-st{margin-bottom:6px}
-.flrow{padding:11px 0}
-.flrow+.flrow{border-top:1px solid var(--line)}
-.flrow .fh{display:flex;align-items:center;gap:9px;margin-bottom:8px;font-size:14px;font-weight:700}
-.flrow .fh .lp{display:flex;gap:4px;margin-left:auto}
-.flrow .fh .lp i{width:10px;height:10px;border-radius:50%;background:#1a2335;border:1px solid rgba(148,163,184,.4)}
-.flrow .fh .lp i.on{background:var(--cyan);border-color:#a5f3fc;box-shadow:0 0 8px rgba(34,211,238,.8)}
-.flrow .fh .lp i.dis{background:none;border-style:dashed}
+.fl-st{margin-bottom:4px}
 .urow{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:6px 11px;padding:11px 0}
 .urow+.urow{border-top:1px solid var(--line)}
 .ava{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:15px;color:#0b1222}
@@ -462,7 +509,7 @@ body.stale .view>*:not(.banner),body.stale .abar>*{opacity:.45;filter:grayscale(
 .sp-id b{color:var(--text);-webkit-user-select:text;user-select:text}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-@media (max-width:360px){.hero-body{grid-template-columns:104px 1fr}.tank{width:104px;height:154px}.r-main{font-size:25px}.btn{font-size:14.5px}}
+@media (max-width:360px){.hero-body{grid-template-columns:96px 1fr}.tank{width:96px;height:142px}.r-main{font-size:25px}.btn{font-size:14.5px}.dev{gap:8px}.dev b{font-size:13px}.dev .mini{width:52px;font-size:12px}.dev .dic{width:32px;height:32px}.step{width:56px}.ck{gap:7px;padding:7px 8px}.ck b{font-size:12px}.ck i{width:22px;height:22px}}
 </style>
 </head>
 <body>
@@ -483,7 +530,7 @@ body.stale .view>*:not(.banner),body.stale .abar>*{opacity:.45;filter:grayscale(
 
 <div id="app">
   <header class="top">
-    <div class="logo" id="logo"></div>
+    <button class="logo" id="menuBtn" aria-label="Меню"><span class="ti"></span><i class="badge"></i></button>
     <div class="ttl"><b>Электролиз</b><span id="sub">Пульт управления</span></div>
     <div class="net wait" id="net"><i></i><span>Связь</span></div>
   </header>
@@ -494,19 +541,17 @@ body.stale .view>*:not(.banner),body.stale .abar>*{opacity:.45;filter:grayscale(
       <div class="seg" id="stsw"><i class="pill"></i><button class="on" data-i="0"><i class="dot"></i>Станция 1</button><button data-i="1"><i class="dot"></i>Станция 2</button></div>
       <div class="pager"><div class="track" id="track"></div></div>
     </section>
-    <section class="view" id="v-gen"></section>
-    <section class="view" id="v-log"></section>
-    <section class="view" id="v-set"></section>
+    <section class="view pg" id="v-gen"></section>
+    <section class="view pg" id="v-flt"></section>
+    <section class="view pg" id="v-prt"></section>
+    <section class="view pg" id="v-h2"></section>
+    <section class="view pg" id="v-tim"></section>
+    <section class="view pg" id="v-log"></section>
+    <section class="view pg" id="v-usr"></section>
   </main>
   <div class="abar" id="abar"></div>
-  <nav class="tabs" id="tabs">
-    <i class="ind"></i>
-    <button class="on" data-v="st"><span class="ti"></span><span>Станции</span></button>
-    <button data-v="gen"><span class="ti"></span><span>Общее</span></button>
-    <button data-v="log"><span class="ti"></span><span>Журнал</span></button>
-    <button data-v="set" class="hid"><span class="ti"></span><span>Настройки</span><i class="badge" id="badge"></i></button>
-  </nav>
 </div>
+<div class="drawer" id="drawer"><div class="dr-bg"></div><aside class="dr"><div class="dr-h"><div class="logo" id="logo"></div><div class="ttl"><b>Электролиз</b><span id="who">Пульт управления</span></div></div><nav id="menu"></nav><div class="dr-f" id="g-sys"></div></aside></div>
 <div id="toasts"></div>
 <div class="sheet-wrap" id="sheet"><div class="sheet-bg"></div><div class="sheet"><div class="sh-ico"></div><b></b><p></p><div class="sh-btns"><button class="btn ghost" data-r="0">Отмена</button><button class="btn primary" data-r="1">Да</button></div></div></div>
 <div id="splash"><div class="sp-logo"><div class="lg"></div></div><div class="sp-t">Электролиз</div><div class="sp-s" id="spS">Подготовка пульта…</div><div class="sp-steps"><i></i><i></i><i></i></div><div class="sp-b" id="spB"></div></div>
@@ -573,6 +618,8 @@ const I = {
   info: SV('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.3M12 7.9v.1"/>'),
   lock: SV('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>'),
   wind: SV('<path d="M3 8.5h10.5A2.5 2.5 0 1 0 11 6M3 12.5h15.5a2.5 2.5 0 1 1-2.5 2.5M3 16.5h8"/>'),
+  menu: SV('<path d="M4.5 7h15M4.5 12h15M4.5 17h15"/>'),
+  back: SV('<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>'),
   refresh: SV('<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5V9h-4.5"/>'),
   hour: SV('<path d="M7 3.5h10M7 20.5h10M8 3.5c0 4 4 5 4 8.5s-4 4.5-4 8.5M16 3.5c0 4-4 5-4 8.5s4 4.5 4 8.5"/>'),
   hand: SV('<path d="M8 13.5V6a1.5 1.5 0 0 1 3 0v5M11 5a1.5 1.5 0 0 1 3 0v6M14 6a1.5 1.5 0 0 1 3 0v6M17 9a1.5 1.5 0 0 1 3 0v4.5a7.5 7.5 0 0 1-7.5 7.5h-.6a7 7 0 0 1-5.6-2.8L3.9 15.6a1.6 1.6 0 0 1 2.4-2.1L8 15.2"/>'),
@@ -794,7 +841,7 @@ const VALVE_SEC = 3, SALT_SEC = 300, WATER_SEC = 240, DRAIN_SEC = 300;
 class Sim {
   constructor(cb) {
     this.cb = cb; this.n = 0;
-    this.c = { el: 240, ts: 20, tw: 30, td: 25, tt: 60, va: 5, h2: [450, 450], fc: [[0, 0, 0, 0], [0, 0, 0, 0]] };
+    this.c = { el: 240, ts: 20, tw: 30, td: 25, tt: 60, va: 5, h2: [450, 450], fc: [[0, 0, 0, 0], [0, 0, 0, 0]], ro: 0 };
     this.g = { mn: 0, ma: 0, cd: 2, cf: 0, li: 5, al: 0, cdT: 0, cdGoal: 2, vent: 0 };
     this.s = [this.mk(1), this.mk(2)];
     const a = this.s[0];
@@ -888,7 +935,7 @@ class Sim {
     const al = g.al;
     const ok = !al && !g.cf && st.every(x => x.tc && !x.sf && !x.df && !x.hx && !x.hh && !x.fw);
     return { t: 's', tm: pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()),
-             fw: '0.5', mv: '0.2', hs: 1, lk: 1, ok: ok ? 1 : 0, dm: 1, al, wd: 1, es: 1, pu, po: own, ve: anyTr || g.mn || g.vent > 0 ? 1 : 0, ac: anyTr || g.ma ? 1 : 0,
+             fw: '0.6', mv: '0.3', hs: 1, lk: 1, ok: ok ? 1 : 0, dm: 1, al, wd: 1, es: 1, pu, po: own, ve: anyTr || g.mn || g.vent > 0 ? 1 : 0, ac: anyTr || g.ma ? 1 : 0,
              mp: this.s.some(x => x.ms) ? 1 : 0, mn: g.mn, ma: g.ma, cd: g.cd, cf: g.cf, li: g.li, rq: this.req.length, s: st, c: JSON.parse(JSON.stringify(this.c)) };
   }
   emit() { this.cb.state(this.state()); }
@@ -938,6 +985,7 @@ class Sim {
       this.c[k] = nv; if (k === 'el') this.s.forEach(y => { if (y.g === 0) y.rm = nv * 60; });
       return done(nm + ': ' + nv + un);
     }
+    if (c === 'rl' && n >= 0 && n < 6) { if (v === '1') this.c.ro &= ~(1 << n); else this.c.ro |= 1 << n; return done('Защита, ' + relKind(n).toLowerCase() + ' (' + RELAYS[n][0] + ')' + (v === '1' ? ': учитывать' : ': не учитывать')); }
     if (c === 'sh' && x) { const nv = Math.max(10, Math.min(1023, this.c.h2[n - 1] + parseInt(v, 10))); if (nv === this.c.h2[n - 1]) return R(0, 'Это предельное значение', 22); this.c.h2[n - 1] = nv; return done('Порог водорода ' + st + ': ' + nv); }
     if (c === 'sf' && x) { const l = +v[0], f = +v[1]; this.c.fc[n - 1][l] = f; return done('Поплавки ' + st + ', уровень ' + LEVELS_G[l] + ': ' + ['работают оба', 'только основной', 'только предохранительный'][f]); }
     if (!x) return R(0, 'Неверная команда', 22);
@@ -991,8 +1039,23 @@ const UI = { S: null, role: 0, name: '', uid: 0, st: 0, view: 'st', at: 0, logPa
 let link = null;
 $('#logo').innerHTML = I.logo;
 $('.sp-logo .lg').innerHTML = I.logo;
-const TABI = { st: I.tank, gen: I.grid, log: I.list, set: I.gear };
-$$('#tabs button').forEach(b => { b.querySelector('.ti').innerHTML = TABI[b.dataset.v]; });
+$('#menuBtn .ti').innerHTML = I.menu;
+// Боковое меню: экран, название, значок, только для администратора
+const MENU = [['st', 'Управление', I.tank], ['gen', 'Свет, вентиляция, общий слив', I.bulb], '-Настройка', ['flt', 'Поплавки', I.float], ['prt', 'Защиты и реле', I.shield],
+  ['h2', 'Водород', I.wind], ['tim', 'Таймеры', I.timer, 1], '-Ещё', ['log', 'Журнал', I.list], ['usr', 'Сотрудники', I.users, 1]];
+$('#menu').innerHTML = MENU.map((m, i) => typeof m === 'string' ? `<div class="dr-s">${m.slice(1)}</div>` :
+  `<button class="mi${m[3] ? ' adm' : ''}${m[0] === 'st' ? ' on' : ''}" data-go="${m[0]}" style="animation-delay:${i * .03}s"><i class="dic">${m[2]}</i><span class="rt"><b>${m[1]}</b><span></span></span>${m[0] === 'usr' ? '<i class="badge"></i>' : ''}</button>`).join('');
+const VH = (t, d, right) => `<div class="vh"><button class="icb" data-go="st" aria-label="Назад">${I.back}</button><div><h2>${t}</h2><p>${d}</p></div>${right || ''}</div>`;
+const NOCFG = `<div class="card nocfg" style="display:none"><div class="al warn">${I.alert}<span>Нет данных настроек от контроллера Mega</span></div></div>`;
+// Реле защиты: порядок совпадает с RL_... в прошивке. Что случится, если реле не учитывать
+const RELAYS = [['Сеть 380 В', 4, 'Пропажа или перекос фаз больше не остановит установку.'],
+  ['Насос соли', 5, 'Перегрузка насоса соли больше не остановит его.'],
+  ['Вентиляция', 6, 'Если вентиляция встанет, электролиз продолжится и водород может накопиться. Датчик водорода продолжит работать.'],
+  ['Кондиционер', 7, 'Перегрузка кондиционера больше не выключит его.'],
+  ['Трансформатор 1', -1, 'Перегрузка трансформатора 1 больше не остановит электролиз.'],
+  ['Трансформатор 2', -2, 'Перегрузка трансформатора 2 больше не остановит электролиз.']];
+const relKind = i => i ? 'Токовое реле' : 'Реле контроля фаз';
+const roMask = S => S && S.c && S.c.ro || 0;
 
 // ---- бочка -------------------------------------------------------------------
 const LV_Y = [.08, .60, .36, .86], LV_FILL = [.13, .65, .41, .91];   // нулевой, трансформатор, соль, вода
@@ -1033,16 +1096,16 @@ function tankSVG() {
 }
 
 // ---- станция -----------------------------------------------------------------
-function devHTML(k, icon, name, extraCls, ctl) {
-  return `<div class="dev" data-k="${k}"><div class="dtop"><i class="dic ${extraCls || ''}">${icon}</i>${ctl && ctl.sw ? ctl.sw : ''}</div><b>${name}</b><span class="dv">—</span>${ctl && ctl.row ? '<div class="dctl on">' + ctl.row + '</div>' : ''}</div>`;
+function devHTML(k, icon, name, extraCls, act) {
+  return `<div class="dev" data-k="${k}"><i class="dic ${extraCls || ''}">${icon}</i><div class="rt"><b>${name}</b><span class="dv">—</span></div><div class="dctl"><button class="mini go" data-act="${act}:#:1">Пуск</button><button class="mini" data-act="${act}:#:0">Стоп</button></div></div>`;
 }
 function stationHTML(i) {
   const steps = ['Соль', 'Вода', 'Электролиз', 'Слив'].map((t, k) => (k ? '<div class="sbar"><b></b></div>' : '') +
     `<div class="step"><i>${[I.salt, I.drop, I.bolt, I.drain][k]}</i><span>${t}</span></div>`).join('');
-  const two = a => `<button class="mini go" data-act="${a}:#:1">Пуск</button><button class="mini" data-act="${a}:#:0">Стоп</button>`;
   return `<div class="pane" data-i="${i}">
-    <div class="card hero in">
-      <div class="hero-head"><div class="stage"><i class="dot sdot"></i><span class="stage-t">—</span></div><span class="chip mchip">—</span></div>
+    <div class="seg sm mode in"><i class="pill"></i><button data-m="A">Автомат</button><button data-m="S">Полуавтомат</button><button data-m="M">Ручной</button></div>
+    <div class="card hero in" style="animation-delay:.05s;margin-top:8px">
+      <div class="hero-head"><div class="stage"><i class="dot sdot"></i><span class="stage-t">—</span></div><button class="chip hchip" data-go="h2">—</button></div>
       <div class="hero-body">${tankSVG()}
         <div class="ringbox">
           <svg class="ring c0" viewBox="0 0 120 120"><circle class="r-trk" cx="60" cy="60" r="50"/>
@@ -1054,41 +1117,38 @@ function stationHTML(i) {
       <div class="steps">${steps}</div>
       <div class="alerts"></div>
     </div>
-    <div class="seg mode in" style="animation-delay:.07s"><i class="pill"></i><button data-m="A">Автомат</button><button data-m="S">Полуавтомат</button><button data-m="M">Ручной</button></div>
-    <div class="card h2c in" style="animation-delay:.14s">
-      <h3>${I.wind}Водород<span class="chip h2st">—</span></h3>
-      <div class="gwrap"><svg class="gauge" viewBox="0 0 200 112">
-        <path class="g-trk" d="M18 100A82 82 0 0 1 182 100"/><path class="g-bar" d="M18 100A82 82 0 0 1 182 100" stroke="url(#gH2)"/>
-        <g class="g-thr"><line x1="100" y1="6" x2="100" y2="27"/></g>
-      </svg><div class="g-val"><b class="num h2v">0</b><span class="h2t">—</span></div></div>
-      <div class="h2foot"><span class="mx">—</span>
-        <div class="steppr adm"><button data-act="sh:#:-50">−50</button><button data-act="sh:#:-10">−10</button><span>порог</span><button data-act="sh:#:10">+10</button><button data-act="sh:#:50">+50</button></div>
-      </div>
-    </div>
-    <div class="devs in" style="animation-delay:.21s">
-      ${devHTML('tr', I.bolt, 'Трансформатор', 'zap', { row: two('mt') })}
-      ${devHTML('wa', I.drop, 'Вода', '', { row: two('mw') })}
-      ${devHTML('sv', I.salt, 'Соль', '', { row: two('ms') })}
-      ${devHTML('dv', I.drain, 'Слив', '', { row: two('mv') })}
-      ${devHTML('pu', I.pump, 'Насос соли', 'spinme')}
-      <div class="dev" data-k="fl"><div class="dtop"><i class="dic">${I.float}</i></div><b>Поплавки</b>
-        <div class="flts">${LV_DOWN.map(l => `<span>${LEVELS[l]}</span><span class="lp"><i class="m${l}"></i><i class="f${l}"></i></span>`).join('')}</div></div>
+    <div class="card ctl in" style="animation-delay:.1s;margin-top:10px">
+      ${devHTML('tr', I.bolt, 'Трансформатор', 'zap', 'mt')}
+      ${devHTML('wa', I.drop, 'Вода', '', 'mw')}
+      ${devHTML('sv', I.salt, 'Соль', '', 'ms')}
+      ${devHTML('dv', I.drain, 'Слив', '', 'mv')}
     </div>
   </div>`;
 }
+function h2HTML(n) {
+  return `<div class="card h2c in" style="animation-delay:${(n - 1) * .06}s">
+    <h3>${I.wind}Станция ${n}<span class="chip h2st">—</span></h3>
+    <div class="gwrap"><svg class="gauge" viewBox="0 0 200 112">
+      <path class="g-trk" d="M18 100A82 82 0 0 1 182 100"/><path class="g-bar" d="M18 100A82 82 0 0 1 182 100" stroke="url(#gH2)"/>
+      <g class="g-thr"><line x1="100" y1="6" x2="100" y2="27"/></g>
+    </svg><div class="g-val"><b class="num h2v">0</b><span class="h2t">—</span></div></div>
+    <div class="h2foot"><span class="mx">—</span>
+      <div class="steppr adm">${[-50, -10].map(d => `<button data-act="sh:${n}:${d}">−${-d}</button>`).join('')}<span>порог</span>${[10, 50].map(d => `<button data-act="sh:${n}:${d}">+${d}</button>`).join('')}</div>
+    </div></div>`;
+}
+$('#v-h2').innerHTML = VH('Водород', 'Выше порога станция встаёт на паузу') + h2HTML(1) + h2HTML(2);
 const track = $('#track');
 track.innerHTML = stationHTML(0) + stationHTML(1);
-const E = $$('.pane', track).map(p => {
-  const q = s => $(s, p);
-  const o = { p, hero: q('.hero'), sdot: q('.sdot'), stageT: q('.stage-t'), mchip: q('.mchip'), tank: q('.tank'), liq: q('.liq'),
+const E = $$('.pane', track).map((p, i) => {
+  const q = s => $(s, p), hc = $$('#v-h2 .h2c')[i], h = s => $(s, hc);
+  const o = { p, hero: q('.hero'), sdot: q('.sdot'), stageT: q('.stage-t'), hchip: q('.hchip'), tank: q('.tank'), liq: q('.liq'),
     sSalt: q('.s-salt'), sWater: q('.s-water'), sOut: q('.s-out'), vs: q('.vs'), vw: q('.vw'), vd: q('.vd'),
     ring: q('.ring'), rbar: q('.r-bar'), rhead: q('.r-head'), rtop: q('.r-top'), rmain: q('.r-main'), rsub: q('.r-sub'),
     steps: q('.steps'), step: $$('.step', p), sbar: $$('.sbar', p), alerts: q('.alerts'), mode: q('.mode'), mpill: q('.mode .pill'),
-    mbtn: $$('.mode button', p), h2st: q('.h2st'), gbar: q('.g-bar'), gthr: q('.g-thr'), h2v: q('.h2v'), h2t: q('.h2t'), mx: q('.mx'),
+    mbtn: $$('.mode button', p), h2st: h('.h2st'), gbar: h('.g-bar'), gthr: h('.g-thr'), h2v: h('.h2v'), h2t: h('.h2t'), mx: h('.mx'),
     dev: {} };
   $$('.dev', p).forEach(d => { o.dev[d.dataset.k] = { el: d, dv: $('.dv', d), minis: $$('.mini', d) }; });
   o.leds = [0, 1, 2, 3].map(l => [q('.led.m' + l), q('.led.f' + l), q('.lvl-t.t' + l)]);
-  o.fl = [0, 1, 2, 3].map(l => [$('.flts .m' + l, p), $('.flts .f' + l, p)]);
   return o;
 });
 
@@ -1147,12 +1207,10 @@ function renderStation(i) {
   const manual = x.m === 0, top = topLevel(x), fault = stFault(x);
   const electro = x.tr && (x.g === 11 || manual);
   // заголовок
-  let stage = manual && x.g === 0 ? 'Ручное управление' : STAGES[x.g] || '—';
+  let stage = manual && x.g === 0 ? 'Ручной режим' : STAGES[x.g] || '—';
   if (x.p) stage = 'Пауза · ' + STAGES[x.g];
   txt(o.stageT, stage);
   setCls(o.sdot, 'dot sdot', fault ? 'bad' : x.p ? 'pause' : manual ? 'man' : x.g === 12 ? 'done' : x.g ? 'run' : '');
-  txt(o.mchip, MODES[x.m] || '—');
-  setCls(o.mchip, 'chip mchip', x.m === 2 ? 'c-cyan' : x.m === 1 ? 'c-violet' : 'c-amber');
   cls(o.hero, 'live', running(x));
   cls(o.p, 'manual', manual);
   // бочка
@@ -1176,12 +1234,11 @@ function renderStation(i) {
     const a = fc === 2 ? 'dis' : w ? 'err' : m ? 'on' : '', b = fc === 1 ? 'dis' : w ? 'err' : fs ? 'on' : '';
     setCls(o.leds[l][0], 'led m' + l, a); setCls(o.leds[l][1], 'led f' + l, b);
     setCls(o.leds[l][2], 'lvl-t t' + l, lvBit(x, l) ? 'on' : '');
-    o.fl[l][0].className = 'm' + l + (a ? ' ' + a : ''); o.fl[l][1].className = 'f' + l + (b ? ' ' + b : '');
   }
   // кольцо
   const total = c ? c.el * 60 : 0, rem = remainOf(x);
   let top_ = '', main = '', sub = '', prog = 0, spin = false, tone = 0, sm = false, icon = '';
-  if (manual) { top_ = 'Режим'; main = 'Ручной'; sm = true; sub = electro ? 'трансформатор включён' : 'управление кнопками ниже'; tone = 2; prog = 0; }
+  if (manual) { top_ = 'Уровень'; main = top < 0 ? 'Пусто' : LEVELS[top]; sm = true; sub = electro ? 'трансформатор включён' : 'в бочке сейчас'; tone = 2; prog = 0; }
   else if (x.g === 11 || (x.g === 10 && x.p)) {
     top_ = x.p ? 'Пауза' : 'Осталось'; main = hms(rem); prog = total ? Math.min(1, Math.max(0, (total - rem) / total)) : 0;
     sub = x.p ? 'таймер стоит' : 'готово <b>' + etaText(x, rem) + '</b>'; tone = x.p ? 2 : 0;
@@ -1212,7 +1269,7 @@ function renderStation(i) {
   o.sbar.forEach((b, k) => cls(b, 'on', !manual && cur > k));
   // предупреждения
   const al = [];
-  if (x.p) al.push(['warn', I.pause, 'Пауза: ' + (REASONS[x.r] || '')]);
+  if (x.p && !(x.r === 8 && !x.tc || x.r === 9 && x.hh || x.r === 10 && x.hx)) al.push(['warn', I.pause, 'Пауза: ' + (REASONS[x.r] || '')]);
   if (!x.tc) al.push(['bad', I.alert, 'Авария трансформатора (токовое реле)']);
   if (x.sf) al.push(['bad', I.alert, 'Кран соли: ' + (x.sf === 1 ? 'не дошёл до положения' : 'замкнуты оба концевика')]);
   if (x.df) al.push(['bad', I.alert, 'Кран слива: ' + (x.df === 1 ? 'не дошёл до положения' : 'замкнуты оба концевика')]);
@@ -1227,12 +1284,11 @@ function renderStation(i) {
   const dis = [];
   for (let l = 0; l < 4; l++) { const fc = (x.fc >> (l * 2)) & 3; if (fc) dis.push(LEVELS_G[l] + (fc === 1 ? ' (отключён предохранительный)' : ' (отключён основной)')); }
   if (dis.length) al.push(['warn', I.info, 'Работа с отключённым поплавком: уровень ' + dis.join(', ')]);
-  if (manual) al.push(['info', I.hand, 'Ручной режим: насос соли включается вместе с краном соли. Соль и вода сами остановятся по своему уровню.']);
   htm(o.alerts, al.map(a => `<div class="al ${a[0]}">${a[1]}<span>${esc(a[2])}</span></div>`).join(''));
   // режим
   const mi = 2 - x.m;
   o.mbtn.forEach((b, k) => cls(b, 'on', k === mi));
-  sty(o.mpill, 'width', 'calc((100% - 8px) / 3)');
+  sty(o.mpill, 'width', 'calc((100% - 6px) / 3)');
   sty(o.mpill, 'transform', 'translateX(' + (mi * 100) + '%)');
   setCls(o.mpill, 'pill', 'm' + x.m);
   // водород
@@ -1243,22 +1299,20 @@ function renderStation(i) {
   txt(o.h2t, 'порог ' + thr);
   const hs = x.hx ? ['Датчик не отвечает', 'c-red'] : x.hh || x.h >= thr ? ['Выше порога', 'c-red'] : x.h * 4 >= thr * 3 ? ['Близко к порогу', 'c-amber'] : !S.wd ? ['Прогрев', 'c-amber'] : ['В норме', 'c-green'];
   txt(o.h2st, hs[0]); setCls(o.h2st, 'chip h2st', hs[1]);
+  txt(o.hchip, x.hx ? 'Водород: нет датчика' : 'Водород ' + x.h); setCls(o.hchip, 'chip hchip', hs[1]);
   txt(o.mx, x.hm ? 'Максимум за цикл: ' + x.hm : x.cy >= 0 ? 'Цикл идёт ' + durs(x.cy) : 'Предел датчика MQ-8');
   // устройства
   const D = o.dev;
   const sel = (d, on) => cls(d.minis[0], 'sel', !!on);
   const devSet = (d, state, val) => { setCls(d.el, 'dev', state); txt(d.dv, val); };
-  devSet(D.tr, !x.tc ? 'bad' : x.tr ? 'on' : '', !x.tc ? 'Авария токового реле' : x.tr ? 'Включён · ток в норме' : 'Выключен');
+  devSet(D.tr, !x.tc ? 'bad' : x.tr ? 'on' : '', !x.tc ? 'Авария токового реле' : x.tr ? (roMask(S) >> (3 + x.n) & 1 ? 'Включён, реле не учитывается' : 'Включён, ток в норме') : 'Выключен');
   sel(D.tr, x.tr);
   devSet(D.wa, x.wa ? 'on' : '', x.wa ? 'Набирается' : 'Клапан закрыт');
   sel(D.wa, x.wa);
-  devSet(D.sv, x.sf ? 'bad' : x.sp === 1 ? 'on' : x.sp === 0 ? 'mid' : '', x.sf ? (x.sf === 1 ? 'Не дошёл до положения' : 'Оба концевика замкнуты') : x.sp === 1 ? (pumpHere ? 'Набирается, насос работает' : 'Кран открыт, насос стоит') : x.sp === 0 ? 'Кран движется' : 'Кран закрыт');
+  devSet(D.sv, x.sf ? 'bad' : x.sp === 1 ? 'on' : x.sp === 0 ? 'mid' : '', x.sf ? (x.sf === 1 ? 'Не дошёл до положения' : 'Оба концевика замкнуты') : x.sp === 1 ? (pumpHere ? 'Набирается насосом' : 'Кран открыт, насос стоит') : x.sp === 0 ? 'Кран движется' : 'Кран закрыт');
   sel(D.sv, x.sp === 1 || pumpHere);
   devSet(D.dv, x.df ? 'bad' : x.dp === 1 ? 'on' : x.dp === 0 ? 'mid' : '', x.df ? (x.df === 1 ? 'Не дошёл до положения' : 'Оба концевика замкнуты') : x.dp === 1 ? (top >= 0 ? 'Сливается' : 'Кран открыт') : x.dp === 0 ? 'Кран движется' : 'Кран закрыт');
   sel(D.dv, x.dp === 1);
-  const pumpTxt = !S.pu ? 'Выключен' : S.po === x.n ? 'Качает соль сюда' : S.po ? 'Работает на станцию ' + S.po : 'Включён вручную';
-  devSet(D.pu, S.al & (1 << 5) ? 'bad' : S.pu && (S.po === x.n || !S.po) ? 'on' : '', S.al & (1 << 5) ? 'Авария токового реле' : pumpTxt);
-  setCls(D.fl.el, 'dev', x.fw ? 'bad' : '');
 }
 
 // ---- статус сверху ----------------------------------------------------------------
@@ -1286,13 +1340,16 @@ function renderTop() {
     k = 'warn'; ic = I.alert; t = w.length > 1 ? 'Станции ждут оператора' : 'Станция ' + w[0].n + ' ждёт оператора';
     d = 'Причина паузы: ' + (REASONS[w[0].r] || 'сработала защита') + '. Проверьте и нажмите «Продолжить»';
   }
-  else { k = 'ok'; ic = I.shield; t = 'Система в норме'; d = S.s.some(running) ? 'Сеть 380 В в норме · идёт работа' : 'Сеть 380 В в норме · защиты в порядке'; }
+  else { k = 'ok'; ic = I.shield; t = 'Система в норме'; d = ''; }
   setCls(b, 'banner', k);
+  b.style.display = k === 'ok' ? 'none' : '';               // всё в порядке: место не занимаем, статус в строке под названием
+  const ro = roMask(S), sb = $('#sub');
+  txt(sb, k === 'ok' ? (ro ? 'Работает, защита отключена' : 'Система в норме') : t);
+  setCls(sb, '', k === 'bad' ? 'b' : k === 'warn' || ro ? 'w' : 'ok');
   htm($('.bi', b), ic); txt($('b', b), t); txt($('.bt span', b), d);
   const chips = [];
-  if (MODE === 'demo') chips.push('<span class="chip c-violet">' + I.info + 'Демонстрация, время настоящее</span>');
-  else if (S.dm) chips.push('<span class="chip c-violet">' + I.info + 'Демо-режим контроллера: реле не включаются</span>');
   if (!S.wd) chips.push('<span class="chip c-amber">' + I.hour + 'Датчики водорода прогреваются</span>');
+  if (ro) chips.push('<button class="chip c-amber" data-go="prt">' + I.shield + 'Реле не учитывается: ' + RELAYS.filter((r, i) => ro >> i & 1).map(r => r[0]).join(', ') + '</button>');
   htm($('#chips'), chips.join(''));
   document.body.classList.toggle('alarm', k === 'bad');
   document.body.classList.toggle('running', S.s.some(running));
@@ -1300,8 +1357,21 @@ function renderTop() {
     const x = S.s[i];
     setCls($('.dot', bt), 'dot', stFault(x) ? 'bad' : x.p ? 'pause' : x.m === 0 ? 'man' : x.g === 12 ? 'done' : running(x) ? 'run' : '');
   });
-  const badge = $('#badge');
-  txt(badge, S.rq || ''); cls(badge, 'on', UI.role === 2 && S.rq > 0);
+  $$('.badge').forEach(g => { txt(g, S.rq || ''); cls(g, 'on', UI.role === 2 && S.rq > 0); });
+  // подписи в меню
+  const mi = (v, tx, c) => { const e = $('#menu [data-go="' + v + '"] .rt span'); txt(e, tx); setCls(e, '', c || ''); };
+  const nOff = S.s.reduce((a, x) => a + [0, 1, 2, 3].filter(l => (x.fc >> (l * 2)) & 3).length, 0), nRo = RELAYS.filter((r, i) => ro >> i & 1).length;
+  const bad = (S.al & 0xF8) || S.s.some(x => !x.tc);
+  mi('st', S.s.map(x => 'ст. ' + x.n + ': ' + (x.p ? 'пауза' : x.m === 0 ? 'ручной' : running(x) ? 'работает' : x.g === 12 ? 'готово' : 'ожидание')).join(', '));
+  mi('gen', 'Вентиляция ' + (S.ve ? 'работает' : 'выключена'));
+  mi('flt', S.s.some(x => x.fw) ? 'Неисправность' : nOff ? 'Отключено: ' + nOff : 'Все в работе', S.s.some(x => x.fw) ? 'b' : nOff ? 'w' : '');
+  mi('prt', bad ? 'Авария' : nRo ? 'Не учитывается: ' + nRo : 'Все в норме', bad ? 'b' : nRo ? 'w' : '');
+  mi('h2', S.s.map(x => x.hx ? 'нет датчика' : x.h + ' из ' + x.ht).join(' · '), S.s.some(x => x.hh || x.hx) ? 'b' : '');
+  if (S.c) mi('tim', 'Электролиз ' + durm(S.c.el));
+  mi('log', 'Все события и команды');
+  mi('usr', S.rq ? 'Просят доступ: ' + S.rq : 'Доступ к пульту', S.rq ? 'w' : '');
+  if (MODE === 'live' && link && link.phase === 'ok') { const net = $('#net'); setCls(net, 'net', S.dm ? 'demo' : 'ok'); txt($('span', net), S.dm ? 'Демо' : 'Онлайн'); }
+  htm($('#g-sys'), (MODE === 'demo' ? '<b>Демонстрация</b>, настоящих реле нет<br>' : S.dm ? '<b>Демо-режим контроллера</b>, реле не включаются<br>' : '') + 'Пульт ESP32 ' + esc(S.fw || '—') + ' · Mega ' + esc(S.mv || '—') + (S.tm ? '<br>Данные на ' + esc(S.tm) : ''));
 }
 
 // ---- кнопки действий ------------------------------------------------------------
@@ -1335,7 +1405,7 @@ function renderActions(force) {
 // ---- общее ----------------------------------------------------------------------------
 function buildGen() {
   const v = $('#v-gen');
-  v.innerHTML = `<div class="vh"><div><h2>Общее</h2><p>Оборудование для обеих станций</p></div></div>
+  v.innerHTML = `${VH('Общее', 'Оборудование для обеих станций')}
   <div class="card in"><h3>${I.fan}Вентиляция и климат</h3>
     <div class="rowl" id="g-ve"><i class="dic spinme">${I.fan}</i><div class="rt"><b>Вентиляция</b><span>—</span></div><button class="sw" data-sw="vn:0"><i></i></button></div>
     <div class="rowl" id="g-ac"><i class="dic">${I.snow}</i><div class="rt"><b>Кондиционер</b><span>—</span></div><button class="sw" data-sw="ac:0"><i></i></button></div>
@@ -1345,10 +1415,8 @@ function buildGen() {
     <div class="rowl" id="g-cd"><i class="dic">${I.valve}</i><div class="rt"><b>Общий кран слива</b><span>—</span></div></div>
     <div class="vbtns"><button class="btn sm ghost" data-act="cd:0:1">Открыть</button><button class="btn sm ghost" data-act="cd:0:0">Закрыть</button></div></div>
   <div class="card in" style="animation-delay:.1s"><h3>${I.bulb}Свет</h3><div class="lights">${[1, 2, 3, 4].map(i => `<button class="lamp" data-lamp="${i}">${I.bulb}<span>Свет ${i}</span></button>`).join('')}</div></div>
-  <div class="card in" style="animation-delay:.15s"><h3>${I.shield}Защиты</h3><div class="prot" id="g-prot"></div></div>
   <div class="card in" style="animation-delay:.2s"><button class="btn danger" data-act="sa:0">${I.stop}<span>Стоп обеих станций</span></button>
-    ${MODE === 'demo' ? `<button class="btn ghost" data-act="test:0" style="margin-top:10px">${I.alert}<span>Тест аварии (демо)</span></button>` : ''}</div>
-  <div class="sysinfo" id="g-sys"></div>`;
+    ${MODE === 'demo' ? `<button class="btn ghost" data-act="test:0" style="margin-top:10px">${I.alert}<span>Тест аварии (демо)</span></button>` : ''}</div>`;
 }
 function renderGen() {
   const S = UI.S;
@@ -1361,16 +1429,11 @@ function renderGen() {
   row('#g-pu', S.pu, S.al & (1 << 5), S.al & (1 << 5) ? 'Авария токового реле' : S.pu ? (S.po ? 'Качает соль на станцию ' + S.po : 'Включён вручную') : 'Выключен');
   row('#g-cd', S.cd === 1, S.cf, S.cf ? (S.cf === 1 ? 'Не дошёл до положения' : 'Замкнуты оба концевика') : posText(S.cd));
   $$('.lamp').forEach(l => cls(l, 'on', (S.li >> (l.dataset.lamp - 1)) & 1));
-  const pr = [['Сеть 380 В (РКФ)', 4], ['Аварийный стоп', 3], ['Реле насоса соли', 5], ['Реле вентиляции', 6], ['Реле кондиционера', 7]];
-  let h = pr.map(([t, r]) => `<div class="pr${S.al & (1 << r) ? ' bad' : ''}"><i></i>${t}</div>`).join('');
-  h += S.s.map(x => `<div class="pr${x.tc ? '' : ' bad'}"><i></i>Трансформатор ${x.n}</div>`).join('');
-  htm($('#g-prot'), h);
-  htm($('#g-sys'), 'Пульт ESP32 ' + esc(S.fw || '—') + ' · Mega ' + esc(S.mv || '—') + (S.tm ? '<br>Данные на ' + esc(S.tm) : ''));
 }
 
 // ---- журнал -------------------------------------------------------------------------
 function buildLog() {
-  $('#v-log').innerHTML = `<div class="vh"><div><h2>Журнал</h2><p>Все события и команды, новые сверху</p></div><button class="icb" id="logRef">${I.refresh}</button></div><div id="logList"></div>`;
+  $('#v-log').innerHTML = `${VH('Журнал', 'Все события, новые сверху', `<button class="icb" id="logRef">${I.refresh}</button>`)}<div id="logList"></div>`;
 }
 function dayName(dd) {
   const S = UI.S, today = S && S.tm ? S.tm.slice(0, 5) : '';
@@ -1416,24 +1479,23 @@ async function loadLog(more) {
 // ---- настройки -------------------------------------------------------------------------
 const SETS = [['ts', 'tS', 'Набор соли, максимум', ' мин', [-5, 5]], ['tw', 'tW', 'Набор воды, максимум', ' мин', [-5, 5]],
   ['td', 'tD', 'Слив, максимум', ' мин', [-5, 5]], ['tt', 'tT', 'Слив остатка после опустения', ' сек', [-10, 10]], ['va', 'tV', 'Вентиляция после остановки', ' мин', [-1, 1]]];
+const PRN = `<b>Основной</b><span>—</span>`, PRS = `<b>Предохранит.</b><span>—</span>`;
 function buildSet() {
   const sb = (a, d) => `<button data-act="${a}:${d}">${d > 0 ? '+' + d : '−' + (-d)}</button>`;
-  $('#v-set').innerHTML = `<div class="vh"><div><h2>Настройки</h2><p>Меняет только администратор, всё пишется в журнал</p></div></div>
-  <div class="card in" id="s-none" style="display:none"><div class="al warn">${I.alert}<span>Нет данных настроек от контроллера Mega</span></div></div>
-  <div id="s-body">
-  <div class="card in"><h3>${I.timer}Таймер электролиза</h3><div class="bigval"><b class="num" id="s-el">—</b><span id="s-elm"></span></div>
-    <div class="steppr wide">${[-30, -10, 10, 30].map(d => sb('se:0', d)).join('')}</div></div>
-  <div class="card in" style="animation-delay:.05s"><h3>${I.wind}Пороги водорода</h3>
-    ${[1, 2].map(n => `<div class="setrow"><div class="rt"><b>Станция ${n}</b><span class="num" id="s-h${n}">—</span></div><div class="steppr">${[-50, -10, 10, 50].map(d => sb('sh:' + n, d)).join('')}</div></div>`).join('')}</div>
-  <div class="card in" style="animation-delay:.1s"><h3>${I.hour}Ограничения времени</h3>
-    ${SETS.map(([k, c, t, u, st]) => `<div class="setrow"><div class="rt"><b>${t}</b><span class="num" id="s-${k}">—</span></div><div class="steppr">${st.map(d => sb(c + ':0', d)).join('')}</div></div>`).join('')}</div>
-  <div class="card in" style="animation-delay:.15s"><h3>${I.float}Поплавки</h3>
+  $('#v-flt').innerHTML = VH('Поплавки', 'Галочка стоит: поплавок в работе') + NOCFG + `<div class="card in cfgb">
     <div class="seg sm fl-st" id="s-flst"><i class="pill"></i><button class="on" data-i="0">Станция 1</button><button data-i="1">Станция 2</button></div>
-    <div id="s-fl">${LV_DOWN.map(l => `<div class="flrow" data-l="${l}"><div class="fh">${LEVELS[l]}<span class="lp"><i></i><i></i></span></div>
-      <div class="seg sm"><i class="pill"></i><button data-f="0">Оба</button><button data-f="1">Только осн.</button><button data-f="2">Только пред.</button></div></div>`).join('')}</div>
-    <p class="note">Если поплавок неисправен, оставьте работающий. Пока поплавок отключён, на станции висит предупреждение.</p></div>
-  </div>
-  <div class="card in" style="animation-delay:.2s"><h3>${I.users}Сотрудники<button class="icb" id="usRef" style="margin-left:auto;width:34px;height:34px">${I.refresh}</button></h3>
+    <div id="s-fl">${LV_DOWN.map(l => `<div class="ckrow" data-l="${l}"><div class="fh">${LEVELS[l]}<span>—</span></div><div class="cks"><button class="ck" data-ck="0"><i>${I.check}</i><span>${PRN}</span></button><button class="ck" data-ck="1"><i>${I.check}</i><span>${PRS}</span></button></div></div>`).join('')}</div>
+    <p class="note">Поплавок неисправен: снимите с него галочку, станция будет работать по второму. Хотя бы один на каждом уровне должен остаться.</p></div>`;
+  $('#v-prt').innerHTML = VH('Защиты и реле', 'Включено: программа работает по этому реле') + NOCFG + `<div class="card in cfgb"><h3>${I.shield}Реле</h3>
+    ${RELAYS.map((r, i) => `<div class="rowl" data-r="${i}"><i class="dic">${[I.plug, I.pump, I.fan, I.snow, I.bolt, I.bolt][i]}</i><div class="rt"><b>${r[0]}</b><span>—</span></div><button class="sw" data-sw="rl:${i}"><i></i></button></div>`).join('')}
+    <p class="note">Выключите, если реле не подключено или неисправно. Тогда программа его не учитывает, а на главном экране висит напоминание.</p></div>
+  <div class="card in" style="animation-delay:.06s"><h3>${I.lock}Отключить нельзя</h3>
+    ${[['es', I.stop, 'Аварийный стоп'], ['h1', I.wind, 'Датчик водорода 1'], ['h2', I.wind, 'Датчик водорода 2']].map(([k, ic, n]) => `<div class="rowl" data-a="${k}"><i class="dic">${ic}</i><div class="rt"><b>${n}</b><span>—</span></div><i class="lk">${I.lock}</i></div>`).join('')}</div>`;
+  $('#v-tim').innerHTML = VH('Таймеры', 'Все изменения пишутся в журнал') + NOCFG + `<div class="cfgb"><div class="card in"><h3>${I.timer}Время электролиза</h3><div class="bigval"><b class="num" id="s-el">—</b><span id="s-elm"></span></div>
+    <div class="steppr wide">${[-30, -10, 10, 30].map(d => sb('se:0', d)).join('')}</div></div>
+  <div class="card in" style="animation-delay:.06s"><h3>${I.hour}Ограничения времени</h3>
+    ${SETS.map(([k, c, t, u, st]) => `<div class="setrow"><div class="rt"><b>${t}</b><span class="num" id="s-${k}">—</span></div><div class="steppr">${st.map(d => sb(c + ':0', d)).join('')}</div></div>`).join('')}</div></div>`;
+  $('#v-usr').innerHTML = VH('Сотрудники', 'Кто может открыть пульт', `<button class="icb" id="usRef">${I.refresh}</button>`) + `<div class="card in">
     <div id="s-req"></div><div id="s-us"><div class="empty">Загрузка…</div></div>
     <div class="addu"><input id="s-addid" inputmode="numeric" placeholder="Telegram ID сотрудника" maxlength="16"><button class="btn sm primary" id="s-add" style="flex:0 0 auto;padding:0 16px"><span>Добавить</span></button></div>
     <p class="note">Сотрудник может сам написать боту /start, тогда запрос появится здесь. Оператор управляет станциями, администратор ещё меняет настройки и сотрудников.</p></div>
@@ -1442,22 +1504,41 @@ function buildSet() {
 function segPill(seg, idx, n) { const p = $('.pill', seg); sty(p, 'width', 'calc((100% - ' + (seg.classList.contains('sm') ? 6 : 8) + 'px) / ' + n + ')'); sty(p, 'transform', 'translateX(' + idx * 100 + '%)'); $$(':scope>button', seg).forEach((b, k) => cls(b, 'on', k === idx)); }
 function renderSet() {
   const S = UI.S;
-  if (!S || !$('#s-body')) return;
-  const c = S.c;
-  $('#s-none').style.display = c ? 'none' : '';
-  $('#s-body').style.display = c ? '' : 'none';
+  if (!S || !$('#s-fl')) return;
+  const c = S.c, ro = roMask(S);
+  $$('.nocfg').forEach(e => sty(e, 'display', c ? 'none' : ''));
+  $$('.cfgb').forEach(e => sty(e, 'display', c ? '' : 'none'));
+  const st = (r, k, tx) => { setCls(r, 'rowl', k); txt($('.rt span', r), tx); };
+  st($('#v-prt [data-a="es"]'), !S.es ? '' : S.al & (1 << 3) ? 'bad' : 'good', !S.es ? 'Не подключён' : S.al & (1 << 3) ? 'Нажат' : 'В норме');
+  S.s.forEach(x => st($('#v-prt [data-a="h' + x.n + '"]'), x.hx || x.hh ? 'bad' : 'good', x.hx ? 'Не отвечает' : (x.hh ? 'Выше порога: ' : 'В норме: ') + x.h + ' из ' + x.ht));
   if (!c) return;
+  RELAYS.forEach((r, i) => {
+    const el = $('#v-prt [data-r="' + i + '"]'), off = ro >> i & 1, bad = r[1] > 0 ? S.al & (1 << r[1]) : !S.s[-r[1] - 1].tc;
+    st(el, off ? 'off' : bad ? 'bad' : 'good', relKind(i) + ': ' + (off ? 'не учитывается' : bad ? 'авария' : 'в норме'));
+    cls($('.sw', el), 'on', !off);
+  });
   txt($('#s-el'), durm(c.el)); txt($('#s-elm'), c.el + ' мин');
-  txt($('#s-h1'), c.h2[0]); txt($('#s-h2'), c.h2[1]);
   SETS.forEach(([k, , , u]) => txt($('#s-' + k), c[k] + u));
   segPill($('#s-flst'), UI.flSt, 2);
   const x = S.s[UI.flSt];
-  $$('#s-fl .flrow').forEach(r => {
-    const l = +r.dataset.l, f = c.fc[UI.flSt][l];
-    segPill($('.seg', r), f, 3);
-    const m = (x.fr >> (l * 2)) & 1, fs = (x.fr >> (l * 2 + 1)) & 1, lp = $$('.lp i', r);
-    lp[0].className = f === 2 ? 'dis' : m ? 'on' : ''; lp[1].className = f === 1 ? 'dis' : fs ? 'on' : '';
+  $$('#s-fl .ckrow').forEach(r => {
+    const l = +r.dataset.l, f = c.fc[UI.flSt][l], w = (x.fw >> l) & 1, has = lvBit(x, l), h = $('.fh span', r);
+    txt(h, has ? 'уровень есть' : 'уровня нет'); cls(h, 'on', has);
+    $$('.ck', r).forEach((b, k) => {
+      const on = f !== (k ? 1 : 2), up = (x.fr >> (l * 2 + k)) & 1;
+      cls(b, 'on', on); cls(b, 'act', on && up); cls(b, 'err', on && w);
+      txt($('span span', b), !on ? 'не учитывается' : up ? 'поднят' : 'опущен');
+    });
   });
+}
+// Галочка поплавка: какой код настройки отправить (0 оба, 1 только основной, 2 только предохранительный)
+async function toggleFloat(b) {
+  const l = +b.closest('.ckrow').dataset.l, k = +b.dataset.ck, f = UI.S.c.fc[UI.flSt][l], on = f !== (k ? 1 : 2);
+  if (UI.role !== 2) { hap.err(); toast('err', 'Поплавки меняет только администратор'); return; }
+  if (!on) { run('sf:' + (UI.flSt + 1) + ':' + l + '0', b); return; }
+  if (f !== 0) { hap.err(); toast('err', 'Это последний рабочий поплавок уровня. Сначала включите второй'); return; }
+  const nm = k ? 'предохранительный' : 'основной', other = k ? 'основному' : 'предохранительному';
+  if (await sheet({ t: 'Отключить ' + nm + ' поплавок?', d: 'Станция ' + (UI.flSt + 1) + ', уровень ' + LEVELS_G[l] + ': программа будет работать только по ' + other + '.', b: 'Отключить', k: 'warn', i: I.float })) run('sf:' + (UI.flSt + 1) + ':' + l + (k ? 1 : 2), b);
 }
 const AVC = ['#67e8f9', '#a78bfa', '#34d399', '#fbbf24', '#f472b6', '#60a5fa'];
 function renderUsers() {
@@ -1504,31 +1585,40 @@ setInterval(() => {                         // таймер идёт плавн�
 }, 100);
 
 // ---- вкладки, станции, свайп -------------------------------------------------------------
-const VIEWS = ['st', 'gen', 'log', 'set'];
-function tabInd() {
-  const btns = $$('#tabs button').filter(b => !b.classList.contains('hid'));
-  const i = btns.findIndex(b => b.dataset.v === UI.view), ind = $('#tabs .ind');
-  const w = 100 / btns.length;
-  sty(ind, 'width', 'calc(' + w + '% - 40px)');
-  sty(ind, 'transform', 'translateX(calc(' + (i * 100) + '% + ' + (i * 40 + 28) + 'px))');
+function backSync() {                       // кнопка «Назад» самого Telegram
+  if (!tgv('6.1')) return;
+  const need = $('#sheet').classList.contains('on') || $('#drawer').classList.contains('on') || UI.view !== 'st';
+  try { if (need) TG.BackButton.show(); else TG.BackButton.hide(); } catch (e) {}
+}
+function drawer(on) {
+  if ($('#drawer').classList.contains('on') === on) return;
+  cls($('#drawer'), 'on', on); cls(document.body, 'menu', on);
+  hap.tap(); backSync();
 }
 function go(v) {
-  if (v === UI.view) { const el = $('#v-' + v); el.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-  const a = VIEWS.indexOf(UI.view), b = VIEWS.indexOf(v);
-  const from = $('#v-' + UI.view), to = $('#v-' + v);
-  from.classList.remove('on'); cls(from, 'back', b > a);
-  to.classList.remove('back'); cls(to, 'back', b < a);
+  drawer(false);
+  if (v === UI.view) { $('#v-' + v).scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  const from = $('#v-' + UI.view), to = $('#v-' + v), home = v === 'st';
+  from.classList.remove('on'); cls(from, 'back', !home);
+  cls(to, 'back', home);
   void to.offsetWidth;
   to.classList.remove('back'); to.classList.add('on');
+  if (!home) to.scrollTop = 0;
   UI.view = v;
-  $$('#tabs button').forEach(t => cls(t, 'on', t.dataset.v === v));
-  tabInd();
+  $$('#menu .mi').forEach(b => cls(b, 'on', b.dataset.go === v));
   renderActions(true);
-  hap.sel();
+  hap.sel(); backSync();
   if (v === 'log') loadLog(false);
-  if (v === 'set') { renderSet(); loadUsers(); }
+  if (v === 'usr') loadUsers();
+  if (v === 'flt') { UI.flSt = UI.st; renderSet(); }
 }
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
+$('#menuBtn').addEventListener('click', () => drawer(true));
+(() => {
+  const d = $('#drawer'); let x0 = 0, y0 = 0;
+  d.addEventListener('click', e => { if (e.target.classList.contains('dr-bg')) drawer(false); });
+  d.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  d.addEventListener('touchend', e => { const t = e.changedTouches[0], dx = t.clientX - x0; if (dx < -45 && Math.abs(dx) > Math.abs(t.clientY - y0) * 1.5) drawer(false); }, { passive: true });
+})();
 function station(i, animate = true) {
   UI.st = i;
   segPill($('#stsw'), i, 2);
@@ -1578,17 +1668,16 @@ function sheet(o) {
   const yes = $('[data-r="1"]', s);
   yes.className = 'btn ' + (o.k === 'danger' ? 'danger' : o.k === 'warn' ? 'warn' : 'primary');
   yes.innerHTML = '<span>' + esc(o.b || 'Да') + '</span>';
-  w.classList.add('on'); hap.warn();
-  if (tgv('6.1')) try { TG.BackButton.show(); } catch (e) {}
+  w.classList.add('on'); hap.warn(); backSync();
   return new Promise(res => { sheetRes = res; });
 }
 function sheetClose(v) {
   $('#sheet').classList.remove('on');
-  if (tgv('6.1')) try { TG.BackButton.hide(); } catch (e) {}
+  backSync();
   if (sheetRes) { const r = sheetRes; sheetRes = null; r(v); }
 }
 $('#sheet').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) sheetClose(b.dataset.r === '1'); else if (e.target.classList.contains('sheet-bg')) sheetClose(false); });
-if (tgv('6.1')) try { TG.onEvent('backButtonClicked', () => sheetClose(false)); } catch (e) {}
+if (tgv('6.1')) try { TG.onEvent('backButtonClicked', () => { if ($('#sheet').classList.contains('on')) sheetClose(false); else if ($('#drawer').classList.contains('on')) drawer(false); else go('st'); }); } catch (e) {}
 
 function toast(kind, text) {
   const box = $('#toasts'), t = document.createElement('div');
@@ -1605,6 +1694,7 @@ function confirmFor(a) {
   if (c === 'mt' && p[2] === '1') return { t: 'Включить трансформатор?', d: 'Трансформатор под напряжением 380 В. Убедитесь, что бочка заполнена и людей рядом нет.', b: 'Включить', k: 'danger', i: I.bolt };
   if (c === 'mv' && p[2] === '1') return { t: 'Начать слив станции ' + n + '?', d: 'Трансформатор, вода и соль выключатся, кран слива откроется. Закроется он по кнопке «Стоп».', b: 'Слить', k: 'warn', i: I.drain };
   if (c === 'cd' && p[2] === '1') return { t: 'Открыть общий кран слива?', d: 'Жидкость из общей линии уйдёт в слив.', b: 'Открыть', k: 'warn', i: I.drain };
+  if (c === 'rl' && p[2] === '0') return { t: 'Не учитывать это реле?', d: relKind(+n) + ', ' + RELAYS[+n][0].toLowerCase().replace(' в', ' В') + '. ' + RELAYS[+n][2], b: 'Не учитывать', k: 'danger', i: I.shield };
   if (c === 'ux') return { t: 'Удалить сотрудника?', d: 'Он потеряет доступ к пульту.', b: 'Удалить', k: 'danger', i: I.users };
   return null;
 }
@@ -1615,6 +1705,7 @@ async function api(a) {
 }
 async function run(a, el, opt = {}) {
   if (UI.role <= 0) return;
+  if (/^rl:/.test(a) && UI.role !== 2) { hap.err(); toast('err', 'Защиты меняет только администратор'); return; }
   // Пуск и Стоп устройств работают в ручном режиме: предлагаем перейти в него
   const dv = /^(ms|mw|mt|mv):(\d)/.exec(a), dx = dv && UI.S && UI.S.s[dv[2] - 1];
   if (dx && dx.m !== 0) {
@@ -1657,6 +1748,8 @@ document.addEventListener('click', e => {
   const pane = t.closest('.pane'), n = pane ? +pane.dataset.i + 1 : 0;
   let b = t.closest('[data-act]');
   if (b && !b.classList.contains('busy')) { run(b.dataset.act.replace('#', n), b); return; }
+  b = t.closest('[data-go]');
+  if (b) { go(b.dataset.go); return; }
   b = t.closest('.sw');
   if (b && !b.classList.contains('busy')) {
     const on = !b.classList.contains('on'), base = b.dataset.sw;
@@ -1669,8 +1762,8 @@ document.addEventListener('click', e => {
   if (b && pane) { const mi = 2 - UI.S.s[n - 1].m; if ($$('button', b.parentNode).indexOf(b) !== mi) { hap.sel(); run('md:' + n + ':' + b.dataset.m, b); } return; }
   b = t.closest('#s-flst button');
   if (b) { UI.flSt = +b.dataset.i; hap.sel(); renderSet(); return; }
-  b = t.closest('#s-fl .seg button');
-  if (b) { const l = b.closest('.flrow').dataset.l; if (!b.classList.contains('on')) run('sf:' + (UI.flSt + 1) + ':' + l + b.dataset.f, b); return; }
+  b = t.closest('.ck');
+  if (b && !b.classList.contains('busy')) { toggleFloat(b); return; }
   if (t.closest('#logRef')) { hap.tap(); loadLog(false); return; }
   if (t.closest('#logMore')) { loadLog(true); return; }
   if (t.closest('#usRef')) { hap.tap(); loadUsers(); return; }
@@ -1691,11 +1784,9 @@ document.addEventListener('click', e => {
 // ---- роли, приветствие, заставка -------------------------------------------------------------
 function applyRole() {
   const admin = UI.role === 2;
-  cls($('#tabs [data-v="set"]'), 'hid', !admin);
   $$('.adm').forEach(e => e.style.display = admin ? '' : 'none');
-  if (!admin && UI.view === 'set') go('st');
-  tabInd();
-  txt($('#sub'), (P.n ? P.n + ' · ' : '') + (UI.name || 'Пульт') + ' · ' + (admin ? 'администратор' : 'оператор'));
+  if (!admin && (UI.view === 'tim' || UI.view === 'usr')) go('st');
+  txt($('#who'), (P.n ? P.n + ' · ' : '') + (UI.name || 'Пульт') + ' · ' + (admin ? 'администратор' : 'оператор'));
 }
 function splash(text, step) {
   txt($('#spS'), text);
@@ -1757,7 +1848,7 @@ const CB = {
     const rq0 = UI.S ? UI.S.rq : m.rq;
     anchorTimes(m, UI.S);
     UI.S = m; UI.at = Date.now();
-    if (m.rq !== rq0 && UI.view === 'set') loadUsers();
+    if (m.rq !== rq0 && UI.view === 'usr') loadUsers();
     render();
     if (UI.role > 0) showReady();
   },
@@ -1772,8 +1863,6 @@ const CB = {
 buildGen(); buildLog(); buildSet();
 station(0, false);
 segPill($('#s-flst'), 0, 2);
-tabInd();
-window.addEventListener('resize', tabInd);
 let sim = null;
 if (MODE === 'demo') {
   const net = $('#net'); setCls(net, 'net', 'demo'); txt($('span', net), 'Демо');
