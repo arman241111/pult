@@ -370,7 +370,7 @@ main{transition:transform .55s var(--ease)}
 .drawer.on .mi{animation:mi .5s var(--ease) both}
 @keyframes mi{from{opacity:0;transform:translateX(-18px)}}
 .dr-f b{color:#ddd6fe}
-.dr-f{margin-top:auto;padding:14px 10px 0;color:var(--dim);font-size:11.5px;line-height:1.55}
+.dr-f{padding:12px 10px 0;color:var(--dim);font-size:11.5px;line-height:1.55}
 .badge{position:absolute;top:5px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;transform:scale(0);transition:transform .45s var(--spring);box-shadow:0 0 0 2px #070b16}
 .badge.on{transform:scale(1)}
 
@@ -424,6 +424,16 @@ main{transition:transform .55s var(--ease)}
 .top .ttl span.w{color:#fde68a}
 .top .ttl span.b{color:#fda4af}
 .view.pg .in{animation-duration:.6s}
+
+/* алгоритм по пунктам */
+.alr{display:flex;gap:12px;padding:10px 0;font-size:14px;line-height:1.45;color:#d6deef}
+.alr+.alr{border-top:1px solid var(--line)}
+.alr>i{width:28px;height:28px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:12.5px;font-weight:800;color:#a5f3fc;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.26);transition:background .4s,color .4s,box-shadow .4s}
+.alr p{flex:1;min-width:0;padding-top:4px}
+.alr p b{color:var(--text)}
+.alr .now{display:inline-flex;margin:0 0 0 6px;height:20px;padding:0 8px;font-size:11px;vertical-align:1px}
+.alr.cur>i{background:linear-gradient(135deg,#06b6d4,#3b82f6);color:#fff;box-shadow:0 0 18px -2px rgba(34,211,238,.8)}
+.dr .stopall{flex:none;margin-top:14px;height:48px;font-size:14.5px}
 
 /* галочки поплавков */
 .ckrow{padding:12px 0}
@@ -575,12 +585,13 @@ main{transition:transform .55s var(--ease)}
     <section class="view pg" id="v-prt"></section>
     <section class="view pg" id="v-h2"></section>
     <section class="view pg" id="v-tim"></section>
+    <section class="view pg" id="v-alg"></section>
     <section class="view pg" id="v-log"></section>
     <section class="view pg" id="v-usr"></section>
   </main>
   <div class="abar" id="abar"></div>
 </div>
-<div class="drawer" id="drawer"><div class="dr-bg"></div><aside class="dr"><div class="dr-h"><div class="logo" id="logo"></div><div class="ttl"><b>Электролиз</b><span id="who">Пульт управления</span></div></div><nav id="menu"></nav><div class="dr-f" id="g-sys"></div></aside></div>
+<div class="drawer" id="drawer"><div class="dr-bg"></div><aside class="dr"><div class="dr-h"><div class="logo" id="logo"></div><div class="ttl"><b>Электролиз</b><span id="who">Пульт управления</span></div></div><nav id="menu"></nav><div style="flex:1"></div><button class="btn danger stopall" id="stopAll" data-act="sa:0"></button><div class="dr-f" id="g-sys"></div></aside></div>
 <div id="toasts"></div>
 <div class="sheet-wrap" id="sheet"><div class="sheet-bg"></div><div class="sheet"><div class="sh-ico"></div><b></b><p></p><div class="sh-btns"><button class="btn ghost" data-r="0">Отмена</button><button class="btn primary" data-r="1">Да</button></div></div></div>
 <div id="splash"><div class="sp-logo"><div class="lg"></div></div><div class="sp-t">Электролиз</div><div class="sp-s" id="spS">Подготовка пульта…</div><div class="sp-steps"><i></i><i></i><i></i></div><div class="sp-b" id="spB"></div></div>
@@ -647,6 +658,7 @@ const I = {
   info: SV('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.3M12 7.9v.1"/>'),
   lock: SV('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>'),
   wind: SV('<path d="M3 8.5h10.5A2.5 2.5 0 1 0 11 6M3 12.5h15.5a2.5 2.5 0 1 1-2.5 2.5M3 16.5h8"/>'),
+  steps: SV('<circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><path d="M6 8.2v7.6M12 6h8M12 18h8M12 12h5"/>'),
   menu: SV('<path d="M4.5 7h15M4.5 12h15M4.5 17h15"/>'),
   back: SV('<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>'),
   refresh: SV('<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5V9h-4.5"/>'),
@@ -1069,9 +1081,10 @@ let link = null;
 $('#logo').innerHTML = I.logo;
 $('.sp-logo .lg').innerHTML = I.logo;
 $('#menuBtn .ti').innerHTML = I.menu;
+$('#stopAll').innerHTML = I.stop + '<span>Стоп обеих станций</span>';
 // Боковое меню: экран, название, значок, только для администратора
 const MENU = [['st', 'Управление', I.tank], ['gen', 'Свет, вентиляция, общий слив', I.bulb], '-Настройка', ['flt', 'Поплавки', I.float], ['prt', 'Защиты и реле', I.shield],
-  ['h2', 'Водород', I.wind], ['tim', 'Таймеры', I.timer, 1], '-Ещё', ['log', 'Журнал', I.list], ['usr', 'Сотрудники', I.users, 1]];
+  ['h2', 'Водород', I.wind], ['tim', 'Таймеры', I.timer, 1], '-Ещё', ['alg', 'Алгоритм работы', I.steps], ['log', 'Журнал', I.list], ['usr', 'Сотрудники', I.users, 1]];
 $('#menu').innerHTML = MENU.map((m, i) => typeof m === 'string' ? `<div class="dr-s">${m.slice(1)}</div>` :
   `<button class="mi${m[3] ? ' adm' : ''}${m[0] === 'st' ? ' on' : ''}" data-go="${m[0]}" style="animation-delay:${i * .03}s"><i class="dic">${m[2]}</i><span class="rt"><b>${m[1]}</b><span></span></span>${m[0] === 'usr' ? '<i class="badge"></i>' : ''}</button>`).join('');
 const VH = (t, d, right) => `<div class="vh"><button class="icb" data-go="st" aria-label="Назад">${I.back}</button><div><h2>${t}</h2><p>${d}</p></div>${right || ''}</div>`;
@@ -1329,7 +1342,7 @@ function renderStation(i) {
   const hs = x.hx ? ['Датчик не отвечает', 'c-red'] : x.hh || x.h >= thr ? ['Выше порога', 'c-red'] : x.h * 4 >= thr * 3 ? ['Близко к порогу', 'c-amber'] : !S.wd ? ['Прогрев', 'c-amber'] : ['В норме', 'c-green'];
   txt(o.h2st, hs[0]); setCls(o.h2st, 'chip h2st', hs[1]);
   txt(o.hchip, x.hx ? 'Водород: нет датчика' : 'Водород ' + x.h); setCls(o.hchip, 'chip hchip', hs[1]);
-  txt(o.mx, x.hm ? 'Максимум за цикл: ' + x.hm : x.cy >= 0 ? 'Цикл идёт ' + durs(x.cy) : 'Предел датчика MQ-8');
+  txt(o.mx, x.hm ? 'Максимум за цикл: ' + x.hm : x.cy >= 0 ? 'Цикл идёт ' + durs(x.cy) : 'Цикл не идёт');
   // устройства
   const D = o.dev;
   const sel = (d, on) => cls(d.minis[0], 'sel', !!on);
@@ -1397,6 +1410,7 @@ function renderTop() {
   mi('prt', bad ? 'Авария' : nRo ? 'Не учитывается: ' + nRo : 'Все в норме', bad ? 'b' : nRo ? 'w' : '');
   mi('h2', S.s.map(x => x.hx ? 'нет датчика' : x.h + ' из ' + x.ht).join(' · '), S.s.some(x => x.hh || x.hx) ? 'b' : '');
   if (S.c) mi('tim', 'Электролиз ' + durm(S.c.el));
+  mi('alg', 'Что и когда делает программа');
   mi('log', 'Все события и команды');
   mi('usr', S.rq ? 'Просят доступ: ' + S.rq : 'Доступ к пульту', S.rq ? 'w' : '');
   if (MODE === 'live' && link && link.phase === 'ok') { const net = $('#net'); setCls(net, 'net', S.dm ? 'demo' : 'ok'); txt($('span', net), S.dm ? 'Демо' : 'Онлайн'); }
@@ -1444,8 +1458,7 @@ function buildGen() {
     <div class="rowl" id="g-cd"><i class="dic">${I.valve}</i><div class="rt"><b>Общий кран слива</b><span>—</span></div></div>
     <div class="vbtns"><button class="btn sm ghost" data-act="cd:0:1">Открыть</button><button class="btn sm ghost" data-act="cd:0:0">Закрыть</button></div></div>
   <div class="card in" style="animation-delay:.1s"><h3>${I.bulb}Свет</h3><div class="lights">${[1, 2, 3, 4].map(i => `<button class="lamp" data-lamp="${i}">${I.bulb}<span>Свет ${i}</span></button>`).join('')}</div></div>
-  <div class="card in" style="animation-delay:.2s"><button class="btn danger" data-act="sa:0">${I.stop}<span>Стоп обеих станций</span></button>
-    ${MODE === 'demo' ? `<button class="btn ghost" data-act="test:0" style="margin-top:10px">${I.alert}<span>Тест аварии (демо)</span></button>` : ''}</div>`;
+  ${MODE === 'demo' ? `<div class="card in" style="animation-delay:.2s"><button class="btn ghost" data-act="test:0">${I.alert}<span>Тест аварии (демо)</span></button></div>` : ''}`;
 }
 function renderGen() {
   const S = UI.S;
@@ -1458,6 +1471,56 @@ function renderGen() {
   row('#g-pu', S.pu, S.al & (1 << 5), S.al & (1 << 5) ? 'Авария токового реле' : S.pu ? (S.po ? 'Качает соль на станцию ' + S.po : 'Включён вручную') : 'Выключен');
   row('#g-cd', S.cd === 1, S.cf, S.cf ? (S.cf === 1 ? 'Не дошёл до положения' : 'Замкнуты оба концевика') : posText(S.cd));
   $$('.lamp').forEach(l => cls(l, 'on', (S.li >> (l.dataset.lamp - 1)) & 1));
+}
+
+// ---- алгоритм: описание программы Mega по пунктам, числа берутся из настроек ------------------------
+const ALG_AT = { 1: 1, 2: 2, 3: 2, 4: 3, 5: 4, 6: 4, 7: 10, 8: 5, 9: 10, 10: 6, 11: 7, 12: 8, 13: 9, 14: 9, 15: 9, 16: 9 };   // этап -> пункт
+function algo(c) {
+  const b = v => '<b>' + v + '</b>', mn = v => b(v + ' мин');
+  return [
+    ['Автомат', I.play, [
+      'Нажали «Пуск». Кран слива закрывается. Если в бочке осталась жидкость, пульт сначала переспросит.',
+      'Открывается кран соли. Насос один на две станции: если он занят, вторая ждёт своей очереди.',
+      'Кран открылся, и сразу включается насос соли.',
+      'Сработал поплавок соли: насос выключается сразу, через 1 секунду закрывается кран соли.',
+      'Открывается клапан воды. Сработал поплавок воды: клапан закрывается.',
+      'Включается вентиляция, через 3 секунды трансформатор. После подачи питания датчики водорода сначала греются 3 минуты.',
+      'Идёт электролиз: ' + b(durm(c.el)) + '. Таймер считает, только пока включён трансформатор.',
+      'Время вышло: трансформатор выключается, вентиляция работает ещё ' + mn(c.va) + '. Станция ждёт слива.',
+      'Нажали «Слив»: кран слива открывается. Опустился нулевой поплавок, программа ждёт ещё ' + b(c.tt + ' сек') + ' и закрывает кран. Можно начинать новый цикл.']],
+    ['Полуавтомат', I.next, ['Всё так же, но перед водой и перед электролизом программа ждёт кнопку «Далее».']],
+    ['Ручной', I.hand, [
+      'У трансформатора, воды, соли и слива свои «Пуск» и «Стоп».',
+      'Насос соли работает вместе с краном соли и выключается по уровню соли.',
+      'Вода останавливается сама по своему уровню.',
+      'Трансформатор не включится, если жидкость ниже уровня трансформатора.',
+      'Пуск слива выключает трансформатор, воду и соль. Кран слива закрывается кнопкой «Стоп».']],
+    ['Когда программа останавливает сама', I.shield, [
+      'Пропала сеть 380 В, сработало токовое реле трансформатора или вентиляции: трансформатор выключается.',
+      'Водород выше порога (станция 1: ' + b(c.h2[0]) + ', станция 2: ' + b(c.h2[1]) + ') или датчик не отвечает: трансформатор выключается.',
+      'Жидкость опустилась ниже уровня трансформатора: он выключается.',
+      'Сработало токовое реле насоса или пропала сеть: набор соли останавливается.',
+      'Кран не дошёл до положения за 15 секунд: пауза.',
+      'Слишком долго: соль не набралась за ' + mn(c.ts) + ', вода за ' + mn(c.tw) + ', слив не закончился за ' + mn(c.td) + '.',
+      'После остановки программа сама не продолжает, ждёт «Продолжить». Таймер идёт дальше с того же места.',
+      'Отключали питание: после включения всё выключено, время сохранилось, программа ждёт «Продолжить».']],
+    ['Поплавки и остальное', I.float, [
+      'На каждом уровне два поплавка. Набор останавливает тот, что сработал первым.',
+      'На уровне трансформатора должны держаться оба: опустился один, трансформатор выключается.',
+      'Вентиляция работает вместе с трансформатором. Кондиционер включается по датчику температуры, пока работает трансформатор.',
+      'Общий кран слива открывается и закрывается только вручную, из меню.']]];
+}
+function renderAlg() {
+  const S = UI.S, v = $('#v-alg');
+  if (!S) return;
+  if (!S.c) { htm(v, VH('Алгоритм работы', 'Что и когда делает программа') + '<div class="card"><div class="al warn">' + I.alert + '<span>Нет данных настроек от контроллера Mega</span></div></div>'); return; }
+  let n = 0;
+  htm(v, VH('Алгоритм работы', 'Чтобы что-то изменить, назовите номер пункта') + algo(S.c).map(([t, ic, l]) => `<div class="card"><h3>${ic}${t}</h3>${l.map(x => `<div class="alr" data-n="${++n}"><i>${n}</i><p>${x}<span class="hr"></span></p></div>`).join('')}</div>`).join(''));
+  $$('.alr', v).forEach(r => {                                 // где сейчас каждая станция
+    const at = S.s.filter(x => x.m !== 0 && ALG_AT[x.g] === +r.dataset.n);
+    cls(r, 'cur', at.length > 0);
+    htm($('.hr', r), at.map(x => `<span class="chip now ${x.p ? 'c-amber' : 'c-cyan'}">станция ${x.n}${x.p ? ', пауза' : ' сейчас здесь'}</span>`).join(''));
+  });
 }
 
 // ---- журнал -------------------------------------------------------------------------
@@ -1595,6 +1658,7 @@ function render() {
   renderActions();
   renderGen();
   renderSet();
+  renderAlg();
 }
 setInterval(() => {                         // таймер идёт плавно между сообщениями установки
   if (!UI.S || document.hidden) return;
