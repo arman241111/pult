@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#050913">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>Электролиз · Пульт</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#050913;--line:rgba(148,163,184,.13);--line2:rgba(148,163,184,.24);--text:#edf3ff;--muted:#8d9aba;--dim:#5a6683;--cyan:#22d3ee;--sky:#38bdf8;--blue:#3b82f6;--violet:#a78bfa;--green:#34d399;--amber:#fbbf24;--red:#fb7185;--ease:cubic-bezier(.22,.9,.24,1);--spring:cubic-bezier(.3,1.4,.5,1);--sb:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;background:var(--bg);color:var(--text);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body{overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
+svg{display:block}
+i{font-style:normal}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- фон ---------- */
+.bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg i{position:absolute;border-radius:50%;will-change:transform}
+.bg .a{width:130vmax;height:130vmax;left:-65vmax;top:-85vmax;background:radial-gradient(closest-side,rgba(34,211,238,.17),rgba(34,211,238,0));animation:dA 24s ease-in-out infinite alternate}
+.bg .b{width:120vmax;height:120vmax;right:-72vmax;top:-12vmax;background:radial-gradient(closest-side,rgba(99,102,241,.16),rgba(99,102,241,0));animation:dB 30s ease-in-out infinite alternate}
+.bg .c{width:110vmax;height:110vmax;left:-40vmax;bottom:-85vmax;background:radial-gradient(closest-side,rgba(16,185,129,.11),rgba(16,185,129,0));animation:dA 36s ease-in-out infinite alternate-reverse}
+.bg .r{inset:0;border-radius:0;background:radial-gradient(90% 45% at 50% 0%,rgba(244,63,94,.26),transparent 75%);opacity:0;transition:opacity 1.2s}
+.alarm .bg .r{opacity:1;animation:pulseO 2.4s ease-in-out infinite}
+.bg .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(148,163,184,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.05) 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:radial-gradient(120% 65% at 50% 0%,#000,transparent 75%);mask-image:radial-gradient(120% 65% at 50% 0%,#000,transparent 75%)}
+@keyframes dA{to{transform:translate(20vw,16vh) scale(1.12)}}
+@keyframes dB{to{transform:translate(-24vw,12vh) scale(.92)}}
+@keyframes pulseO{50%{opacity:.5}}
+
+/* ---------- каркас ---------- */
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;opacity:0;transform:scale(.985);transition:opacity .7s var(--ease),transform .8s var(--ease)}
+.ready #app{opacity:1;transform:none}
+.top{display:flex;align-items:center;gap:12px;padding:12px 16px 6px;flex:none}
+.logo{width:42px;height:42px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(34,211,238,.22),rgba(99,102,241,.12));border:1px solid rgba(34,211,238,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 26px -10px rgba(34,211,238,.55)}
+.logo svg{width:24px;height:24px}
+.running .logo{animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 34px -4px rgba(34,211,238,.85)}}
+.ttl{flex:1;min-width:0}
+.ttl b{display:block;font-size:17px;font-weight:700;letter-spacing:.1px}
+.ttl span{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.net{display:flex;align-items:center;gap:7px;height:30px;padding:0 11px 0 10px;border-radius:99px;background:rgba(15,23,42,.6);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;transition:color .4s,border-color .4s}
+.net i{width:8px;height:8px;border-radius:50%;background:var(--dim);position:relative;transition:background .4s}
+.net.ok{color:#a7f3d0;border-color:rgba(52,211,153,.25)}
+.net.ok i{background:var(--green)}
+.net.ok i::after,.dot.run::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid currentColor;animation:ping 2.2s var(--ease) infinite}
+.net.ok i::after{color:var(--green)}
+.net.wait{color:#fde68a;border-color:rgba(251,191,36,.25)}
+.net.wait i{background:var(--amber);animation:blink 1.1s ease-in-out infinite}
+.net.bad{color:#fecdd3;border-color:rgba(251,113,133,.3)}
+.net.bad i{background:var(--red);animation:blink .9s ease-in-out infinite}
+.net.demo{color:#ddd6fe;border-color:rgba(167,139,250,.32)}
+.net.demo i{background:var(--violet)}
+@keyframes ping{from{transform:scale(.6);opacity:.9}to{transform:scale(2.1);opacity:0}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+main{flex:1;position:relative;min-height:0}
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:2px 16px calc(176px + var(--sb));opacity:0;visibility:hidden;transform:translate3d(30px,0,0);transition:opacity .3s var(--ease),transform .45s var(--ease),visibility 0s .45s;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.view::-webkit-scrollbar{display:none}
+.view>*,.abar>*{transition:opacity .5s var(--ease),filter .5s var(--ease)}
+body.stale .view>*:not(.banner),body.stale .abar>*{opacity:.45;filter:grayscale(.7)}
+.view.back{transform:translate3d(-30px,0,0)}
+.view.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease) .05s,transform .6s var(--ease) .05s,visibility 0s}
+#v-gen,#v-log,#v-set{padding-bottom:calc(104px + var(--sb))}
+.vh{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 2px}
+.vh h2{font-size:24px;font-weight:800;letter-spacing:-.3px}
+.vh p{color:var(--muted);font-size:13px;margin-top:2px}
+.icb{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(148,163,184,.1);border:1px solid var(--line);transition:transform .2s var(--ease)}
+.icb:active{transform:scale(.92)}
+.icb svg{width:20px;height:20px}
+.icb.busy svg{animation:spin .9s linear infinite}
+
+/* ---------- карточки ---------- */
+.card{position:relative;margin-top:12px;padding:16px;border-radius:22px;background:linear-gradient(180deg,rgba(148,163,184,.09),rgba(148,163,184,.035));border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 40px -28px rgba(0,0,0,.8)}
+.card h3{font-size:12px;font-weight:750;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.card h3 svg{width:16px;height:16px}
+.card h3 .chip{margin-left:auto;text-transform:none;letter-spacing:0}
+.in{animation:in .75s var(--ease) both}
+@keyframes in{from{opacity:0;transform:translateY(18px) scale(.985)}}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(148,163,184,.12);color:#cbd5e1;border:1px solid var(--line);white-space:nowrap;transition:background .4s,color .4s,border-color .4s}
+.chip svg{width:14px;height:14px}
+.c-cyan{background:rgba(34,211,238,.13);color:#a5f3fc;border-color:rgba(34,211,238,.3)}
+.c-green{background:rgba(52,211,153,.13);color:#a7f3d0;border-color:rgba(52,211,153,.3)}
+.c-amber{background:rgba(251,191,36,.13);color:#fde68a;border-color:rgba(251,191,36,.32)}
+.c-red{background:rgba(244,63,94,.16);color:#fecdd3;border-color:rgba(251,113,133,.38)}
+.c-violet{background:rgba(167,139,250,.14);color:#ddd6fe;border-color:rgba(167,139,250,.34)}
+
+/* ---------- главный статус ---------- */
+.banner{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;border:1px solid var(--line);margin-top:6px;transition:background .6s,border-color .6s,color .6s}
+.banner .bi{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.06);transition:background .6s,color .6s}
+.banner .bi svg{width:20px;height:20px}
+.banner .bt{flex:1;min-width:0}
+.banner .bt b{display:block;font-size:15px;font-weight:750}
+.banner .bt span{display:block;font-size:12.5px;opacity:.8;margin-top:1px}
+.banner.ok{background:linear-gradient(100deg,rgba(52,211,153,.17),rgba(52,211,153,.04));border-color:rgba(52,211,153,.27);color:#bbf7d0}
+.banner.ok .bi{background:rgba(52,211,153,.2);color:var(--green)}
+.banner.ok::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.08) 50%,transparent 70%);transform:translateX(-100%);animation:shine 5.5s var(--ease) infinite 1.2s}
+.banner.warn{background:linear-gradient(100deg,rgba(251,191,36,.17),rgba(251,191,36,.04));border-color:rgba(251,191,36,.32);color:#fde68a}
+.banner.warn .bi{background:rgba(251,191,36,.2);color:var(--amber)}
+.banner.bad{background:linear-gradient(100deg,rgba(244,63,94,.24),rgba(244,63,94,.06));border-color:rgba(251,113,133,.5);color:#fecdd3;animation:badGlow 1.8s ease-in-out infinite}
+.banner.bad .bi{background:rgba(244,63,94,.28);color:#fda4af}
+.banner.info{background:linear-gradient(100deg,rgba(167,139,250,.17),rgba(167,139,250,.04));border-color:rgba(167,139,250,.3);color:#ddd6fe}
+.banner.info .bi{background:rgba(167,139,250,.2);color:var(--violet)}
+@keyframes shine{0%{transform:translateX(-100%)}45%,100%{transform:translateX(100%)}}
+@keyframes badGlow{50%{box-shadow:0 0 0 4px rgba(244,63,94,.12),0 0 32px -6px rgba(244,63,94,.55)}}
+.subchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.subchips:empty{display:none}
+
+/* ---------- переключатели ---------- */
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;margin-top:12px;border-radius:16px;background:rgba(2,6,23,.5);border:1px solid var(--line)}
+.seg>button{position:relative;z-index:1;height:40px;border-radius:12px;font-size:14px;font-weight:650;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px;transition:color .3s;white-space:nowrap;padding:0 4px}
+.seg>button.on{color:var(--text)}
+.seg>.pill{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;border-radius:12px;background:linear-gradient(180deg,rgba(148,163,184,.24),rgba(148,163,184,.12));border:1px solid var(--line2);box-shadow:0 8px 18px -8px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .55s var(--spring),background .45s,border-color .45s}
+.seg.sm{margin-top:0;padding:3px;border-radius:13px}
+.seg.sm>button{height:32px;font-size:12.5px;border-radius:10px}
+.seg.sm>.pill{top:3px;bottom:3px;left:3px;border-radius:10px}
+.seg.wait>.pill{animation:blink 1s ease-in-out infinite}
+.mode .pill.m2{background:linear-gradient(180deg,rgba(34,211,238,.3),rgba(34,211,238,.12));border-color:rgba(34,211,238,.42)}
+.mode .pill.m1{background:linear-gradient(180deg,rgba(167,139,250,.32),rgba(167,139,250,.12));border-color:rgba(167,139,250,.45)}
+.mode .pill.m0{background:linear-gradient(180deg,rgba(251,191,36,.3),rgba(251,191,36,.11));border-color:rgba(251,191,36,.42)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim);transition:background .4s;position:relative;flex:none}
+.dot.run{background:var(--cyan);color:var(--cyan)}
+.dot.pause{background:var(--amber)}
+.dot.bad{background:var(--red);animation:blink .9s infinite}
+.dot.done{background:var(--green)}
+.dot.man{background:var(--amber)}
+
+/* ---------- станции ---------- */
+.pager{overflow:hidden;margin:0 -16px;padding:0 16px 6px}
+.track{display:flex;gap:32px;transition:transform .6s var(--ease);will-change:transform}
+.track.drag{transition:none}
+.pane{flex:0 0 100%;min-width:0;transition:opacity .45s}
+.pane.off{opacity:.3}
+.pane.off *{animation-play-state:paused!important}
+.hero{padding:15px 15px 14px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(34,211,238,.6),transparent 32%,transparent 68%,rgba(167,139,250,.5));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .9s;pointer-events:none}
+.hero.live::before{opacity:1}
+.hero-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stage{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:750;min-width:0}
+.stage span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage .dot{width:10px;height:10px}
+.hero-body{display:grid;grid-template-columns:122px 1fr;align-items:center;gap:6px;margin-top:4px}
+.tank{width:122px;height:180px;overflow:visible}
+.ringbox{position:relative;width:100%;max-width:188px;aspect-ratio:1/1;justify-self:center}
+.ring{width:100%;height:100%;overflow:visible;transition:filter .6s}
+.ring.c0{filter:drop-shadow(0 0 12px rgba(34,211,238,.35))}
+.ring.c1{filter:drop-shadow(0 0 12px rgba(52,211,153,.35))}
+.ring.c2{filter:drop-shadow(0 0 12px rgba(251,191,36,.35))}
+.r-trk{fill:none;stroke:rgba(148,163,184,.12);stroke-width:9}
+.r-bar{fill:none;stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dashoffset 1.2s var(--ease),stroke-dasharray .6s,opacity .5s}
+.r-head{transform-origin:60px 60px;transition:transform 1.2s var(--ease),opacity .5s}
+.r-head circle{fill:#fff}
+.ring.spin .r-bar{animation:rspin 1.6s linear infinite;transition:opacity .5s}
+.ring.spin .r-head{opacity:0}
+@keyframes rspin{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
+.ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 16px}
+.r-top{font-size:10.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--muted)}
+.r-main{font-size:29px;font-weight:780;line-height:1.1;margin:4px 0 3px;letter-spacing:-.6px;transition:color .4s}
+.r-main.sm{font-size:18px;letter-spacing:0;line-height:1.2}
+.r-main svg{width:40px;height:40px;margin:0 auto;color:var(--green)}
+.r-sub{font-size:12px;color:var(--muted);line-height:1.3}
+.r-sub b{color:var(--text);font-weight:700}
+
+/* бочка */
+.t-body{fill:rgba(2,6,23,.6)}
+.t-glass{fill:url(#gGlass);stroke:rgba(148,163,184,.38);stroke-width:1.2}
+.liq{transition:transform 1.9s cubic-bezier(.35,.75,.25,1)}
+.wave{animation:wave 3.4s linear infinite}
+.wave.w2{animation-duration:5.6s;animation-direction:reverse}
+@keyframes wave{to{transform:translateX(-72px)}}
+.w1{fill:url(#gLiq);transition:opacity .8s}
+.w1b{fill:url(#gBrine);opacity:0;transition:opacity 1.2s}
+.brine .w1b{opacity:1}
+.w2{fill:rgba(103,232,249,.35)}
+.t-empty .liq{opacity:0}
+.liq{transition:transform 1.9s cubic-bezier(.35,.75,.25,1),opacity .8s}
+.bub circle{fill:rgba(224,250,255,.8);opacity:0}
+.electro .bub circle{animation:bub 2.6s ease-in infinite}
+@keyframes bub{0%{transform:translateY(0);opacity:0}12%{opacity:.9}85%{opacity:.6}100%{transform:translateY(-104px);opacity:0}}
+.elec{fill:rgba(100,116,139,.75);transition:fill .6s}
+.electro .elec{fill:#a5f3fc;animation:flick .22s steps(2) infinite}
+.arc{fill:none;stroke:#e0f2fe;stroke-width:1.1;opacity:0}
+.electro .arc{animation:arc 1.7s steps(1) infinite}
+.electro .arc.a2{animation-delay:.6s}
+@keyframes flick{50%{fill:#67e8f9}}
+@keyframes arc{0%,6%{opacity:.95}7%,100%{opacity:0}}
+.pipe{fill:none;stroke:#273449;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.stream{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:5 7;opacity:0;transition:opacity .6s}
+.stream.on{opacity:1;animation:flow .45s linear infinite}
+.s-salt{stroke:#e2e8f0}
+.s-water{stroke:#7dd3fc}
+.s-out{stroke:#38bdf8}
+@keyframes flow{to{stroke-dashoffset:-12}}
+.vlv{fill:#475569;stroke:#0b1222;stroke-width:1.5;transition:fill .4s}
+.vlv.open{fill:var(--green)}
+.vlv.mid{fill:var(--amber);animation:blink .7s infinite}
+.vlv.err{fill:var(--red);animation:blink .5s infinite}
+.led{fill:#1a2335;stroke:rgba(148,163,184,.4);stroke-width:.8;transition:fill .45s,stroke .45s}
+.led.on{fill:#22d3ee;stroke:#a5f3fc}
+.led.dis{fill:none;stroke:rgba(148,163,184,.35);stroke-dasharray:1.6 1.4}
+.led.err{fill:var(--red);stroke:#fecdd3;animation:blink .6s infinite}
+.lvl-t{fill:#7c89a8;font-size:7.5px;font-weight:800;letter-spacing:.3px}
+.lvl-t.on{fill:#a5f3fc}
+.tick{stroke:rgba(148,163,184,.45);stroke-width:1}
+
+/* этапы */
+.steps{display:flex;align-items:center;margin-top:12px;padding:10px 6px 2px}
+.step{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:62px}
+.step i{position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(148,163,184,.1);border:1px solid var(--line);color:var(--dim);transition:background .5s,color .5s,border-color .5s,box-shadow .5s,transform .5s var(--spring)}
+.step i svg{width:17px;height:17px}
+.step span{font-size:11px;font-weight:700;color:var(--dim);transition:color .5s;white-space:nowrap}
+.step.done i{background:rgba(52,211,153,.18);border-color:rgba(52,211,153,.45);color:var(--green)}
+.step.done span{color:#a7f3d0}
+.step.cur i{background:rgba(34,211,238,.2);border-color:rgba(34,211,238,.6);color:#cffafe;box-shadow:0 0 18px -2px rgba(34,211,238,.7);transform:scale(1.1)}
+.step.cur i::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(34,211,238,.55);animation:ping2 2s var(--ease) infinite}
+@keyframes ping2{from{transform:scale(.85);opacity:.9}to{transform:scale(1.45);opacity:0}}
+.step.cur span{color:var(--text)}
+.step.wait i,.step.pause i{background:rgba(251,191,36,.18);border-color:rgba(251,191,36,.55);color:var(--amber);transform:scale(1.06)}
+.step.wait span,.step.pause span{color:#fde68a}
+.sbar{flex:1;height:3px;margin:0 -10px 18px;border-radius:2px;background:rgba(148,163,184,.15);overflow:hidden}
+.sbar b{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--green),var(--cyan));transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease)}
+.sbar.on b{transform:scaleX(1)}
+.steps.dim{opacity:.4;filter:grayscale(1)}
+.alerts{display:flex;flex-direction:column;gap:8px}
+.alerts:not(:empty){margin-top:12px}
+.al{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:14px;font-size:13.5px;font-weight:600;line-height:1.35;animation:in .5s var(--ease) both}
+.al svg{width:18px;height:18px;flex:none;margin-top:1px}
+.al.bad{background:rgba(244,63,94,.14);color:#fecdd3;border:1px solid rgba(251,113,133,.3)}
+.al.warn{background:rgba(251,191,36,.12);color:#fde68a;border:1px solid rgba(251,191,36,.28)}
+.al.info{background:rgba(56,189,248,.1);color:#bae6fd;border:1px solid rgba(56,189,248,.24)}
+
+/* водород */
+.h2c .gwrap{position:relative;width:100%;max-width:250px;margin:-2px auto 0}
+.gauge{width:100%;overflow:visible}
+.g-trk{fill:none;stroke:rgba(148,163,184,.13);stroke-width:12;stroke-linecap:round}
+.g-bar{fill:none;stroke-width:12;stroke-linecap:round;stroke-dasharray:257.6 257.6;stroke-dashoffset:257.6;transition:stroke-dashoffset 1.3s var(--ease)}
+.g-thr{transform-origin:100px 100px;transition:transform .9s var(--spring)}
+.g-thr line{stroke:#fff;stroke-width:2.5;stroke-linecap:round}
+.g-thr circle{fill:#fff}
+.g-need{transform-origin:100px 100px;transition:transform 1.2s var(--ease)}
+.g-need path{fill:#e2e8f0}
+.g-val{position:absolute;left:0;right:0;bottom:2px;text-align:center}
+.g-val b{display:block;font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1}
+.g-val span{font-size:12px;color:var(--muted)}
+.h2foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+.h2foot .mx{font-size:12.5px;color:var(--muted)}
+.steppr{display:flex;align-items:center;gap:6px}
+.steppr button{min-width:42px;height:34px;padding:0 9px;border-radius:11px;background:rgba(148,163,184,.1);border:1px solid var(--line);font-size:13px;font-weight:750;transition:transform .18s var(--ease),background .3s}
+.steppr button:active{transform:scale(.9);background:rgba(34,211,238,.2)}
+.steppr button.busy{animation:blink .8s infinite}
+.steppr span{font-size:11.5px;color:var(--muted);padding:0 2px}
+
+/* устройства */
+.devs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.dev{position:relative;overflow:hidden;padding:13px 13px 12px;border-radius:19px;background:linear-gradient(180deg,rgba(148,163,184,.085),rgba(148,163,184,.03));border:1px solid var(--line);min-height:112px;display:flex;flex-direction:column;transition:border-color .5s,background .5s}
+.dev .dtop{display:flex;align-items:center;justify-content:space-between}
+.dic{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:rgba(148,163,184,.1);color:var(--muted);transition:background .5s,color .5s,box-shadow .5s}
+.dic svg{width:21px;height:21px}
+.dev b{display:block;font-size:13.5px;font-weight:700;margin-top:10px}
+.dev .dv{font-size:12.5px;color:var(--muted);margin-top:2px;transition:color .4s}
+.dev .dctl{margin-top:auto;padding-top:10px;display:none}
+.manual .dev .dctl{display:flex;gap:6px}
+.dev.on{border-color:rgba(34,211,238,.32);background:linear-gradient(180deg,rgba(34,211,238,.12),rgba(34,211,238,.03))}
+.dev.on .dic{background:rgba(34,211,238,.2);color:#a5f3fc;box-shadow:0 0 20px -4px rgba(34,211,238,.6)}
+.dev.on .dv{color:#a5f3fc}
+.dev.bad{border-color:rgba(251,113,133,.45);background:linear-gradient(180deg,rgba(244,63,94,.14),rgba(244,63,94,.03))}
+.dev.bad .dic{background:rgba(244,63,94,.22);color:#fda4af}
+.dev.bad .dv{color:#fda4af}
+.dev.mid .dic{background:rgba(251,191,36,.18);color:var(--amber)}
+.dev.mid .dv{color:#fde68a}
+.dev.on .dic.spinme svg{animation:spin 1.4s linear infinite}
+.dev.on .dic.zap svg{animation:zap 1.2s ease-in-out infinite}
+@keyframes zap{50%{transform:scale(1.12);filter:drop-shadow(0 0 5px #67e8f9)}}
+.flts{display:grid;grid-template-columns:auto 1fr;gap:5px 9px;margin-top:9px;align-items:center;font-size:11.5px;color:var(--muted)}
+.flts .lp{display:flex;gap:4px}
+.flts .lp i{width:9px;height:9px;border-radius:50%;background:#1a2335;border:1px solid rgba(148,163,184,.4);transition:background .4s,box-shadow .4s}
+.flts .lp i.on{background:var(--cyan);border-color:#a5f3fc;box-shadow:0 0 8px rgba(34,211,238,.8)}
+.flts .lp i.dis{background:none;border-style:dashed}
+.flts .lp i.err{background:var(--red);animation:blink .6s infinite}
+.mini{flex:1;height:34px;border-radius:11px;background:rgba(148,163,184,.12);border:1px solid var(--line);font-size:12.5px;font-weight:700;transition:transform .18s var(--ease),background .3s,border-color .3s,color .3s}
+.mini:active{transform:scale(.94)}
+.mini.sel{background:rgba(34,211,238,.18);border-color:rgba(34,211,238,.45);color:#cffafe}
+.mini.busy{animation:blink .8s infinite}
+.sw{position:relative;width:50px;height:30px;border-radius:15px;background:rgba(148,163,184,.25);flex:none;transition:background .35s;margin-left:auto}
+.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .45s var(--spring)}
+.sw.on{background:linear-gradient(135deg,#06b6d4,#3b82f6)}
+.sw.on i{transform:translateX(20px)}
+.sw.busy i{animation:blink .7s infinite}
+.dev .sw{margin-left:0}
+
+/* общий экран */
+.rowl{display:flex;align-items:center;gap:12px;padding:11px 0}
+.rowl+.rowl{border-top:1px solid var(--line)}
+.rowl .dic{width:40px;height:40px}
+.rowl .rt{flex:1;min-width:0}
+.rowl .rt b{display:block;font-size:14.5px;font-weight:700}
+.rowl .rt span{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.rowl.on .dic{background:rgba(34,211,238,.2);color:#a5f3fc;box-shadow:0 0 20px -4px rgba(34,211,238,.6)}
+.rowl.on .dic.spinme svg{animation:spin 1.6s linear infinite}
+.rowl.bad .dic{background:rgba(244,63,94,.2);color:#fda4af}
+.lights{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.lamp{position:relative;height:86px;border-radius:18px;background:rgba(148,163,184,.07);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:12px;font-weight:700;color:var(--muted);transition:background .5s,border-color .5s,color .5s,transform .2s var(--ease)}
+.lamp:active{transform:scale(.94)}
+.lamp svg{width:26px;height:26px;transition:color .5s,filter .5s}
+.lamp.on{background:radial-gradient(120% 90% at 50% 20%,rgba(253,224,71,.28),rgba(253,224,71,.04));border-color:rgba(253,224,71,.42);color:#fef9c3}
+.lamp.on svg{color:#fde047;filter:drop-shadow(0 0 10px rgba(253,224,71,.9))}
+.lamp.busy{animation:blink .8s infinite}
+.prot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pr{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:14px;background:rgba(148,163,184,.06);border:1px solid var(--line);font-size:12.5px;font-weight:650;line-height:1.25}
+.pr i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--green);box-shadow:0 0 8px rgba(52,211,153,.8)}
+.pr.bad{background:rgba(244,63,94,.12);border-color:rgba(251,113,133,.35);color:#fecdd3}
+.pr.bad i{background:var(--red);box-shadow:0 0 8px rgba(244,63,94,.9);animation:blink .7s infinite}
+.pr.na i{background:var(--dim);box-shadow:none}
+.vbtns{display:flex;gap:8px;margin-top:4px}
+.sysinfo{text-align:center;color:var(--dim);font-size:12px;margin:18px 0 4px;line-height:1.6}
+
+/* кнопки */
+.btn{position:relative;overflow:hidden;flex:1;height:54px;border-radius:17px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:15.5px;font-weight:750;letter-spacing:.1px;background:rgba(148,163,184,.13);border:1px solid var(--line2);color:var(--text);transition:transform .2s var(--ease),background .35s,box-shadow .35s,opacity .35s;white-space:nowrap;padding:0 12px;isolation:isolate}
+.btn svg{width:19px;height:19px;flex:none}
+.btn:active{transform:scale(.965)}
+.btn.primary{background:linear-gradient(135deg,#06b6d4,#3b82f6 58%,#6366f1);border-color:rgba(255,255,255,.18);box-shadow:0 14px 30px -14px rgba(59,130,246,.95),inset 0 1px 0 rgba(255,255,255,.28)}
+.btn.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-100%);animation:shine 4.5s var(--ease) infinite 2s;z-index:-1}
+.btn.warn{background:linear-gradient(135deg,#f59e0b,#f97316);border-color:rgba(255,255,255,.16);box-shadow:0 14px 30px -14px rgba(249,115,22,.95),inset 0 1px 0 rgba(255,255,255,.25);color:#fff}
+.btn.danger{background:linear-gradient(135deg,#f43f5e,#be123c);border-color:rgba(255,255,255,.16);box-shadow:0 14px 30px -14px rgba(244,63,94,.95),inset 0 1px 0 rgba(255,255,255,.22);color:#fff}
+.btn.ghost{background:rgba(148,163,184,.09)}
+.btn.sm{height:44px;border-radius:14px;font-size:14px}
+.btn.busy{pointer-events:none}
+.btn.busy>*{opacity:0}
+.btn.busy::before{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .8s linear infinite}
+.btn.okay{background:linear-gradient(135deg,#059669,#34d399)!important;box-shadow:0 14px 30px -14px rgba(16,185,129,.95)!important}
+.btn.fail{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:rip .6s var(--ease) forwards;pointer-events:none;z-index:-1}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+
+/* нижние панели */
+.abar{position:fixed;left:0;right:0;bottom:calc(66px + var(--sb));z-index:5;padding:14px 16px 10px;display:flex;gap:10px;background:linear-gradient(180deg,rgba(5,9,19,0),rgba(5,9,19,.88) 38%);transition:transform .5s var(--ease),opacity .4s}
+.abar.hide{transform:translateY(26px);opacity:0;pointer-events:none}
+.abar .btn{animation:in .45s var(--ease) both}
+.abar .btn.ghost{background:#141c2f}
+.abar .btn.ic{flex:0 0 54px;padding:0}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:6px 8px calc(6px + var(--sb));background:rgba(7,11,22,.8);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);border-top:1px solid var(--line)}
+.tabs button{position:relative;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:650;color:var(--dim);transition:color .3s}
+.tabs button svg{width:23px;height:23px;transition:transform .5s var(--spring),color .3s}
+.tabs button.on{color:var(--text)}
+.tabs button.on svg{transform:translateY(-1px) scale(1.1);color:var(--cyan)}
+.tabs .ind{position:absolute;top:-1px;left:0;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--cyan),var(--blue));box-shadow:0 0 12px var(--cyan);transition:transform .55s var(--spring)}
+.tabs .hid{display:none}
+.badge{position:absolute;top:5px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;transform:scale(0);transition:transform .45s var(--spring);box-shadow:0 0 0 2px #070b16}
+.badge.on{transform:scale(1)}
+
+/* окно подтверждения */
+.sheet-wrap{position:fixed;inset:0;z-index:20;pointer-events:none}
+.sheet-wrap.on{pointer-events:auto}
+.sheet-bg{position:absolute;inset:0;background:rgba(2,6,23,.62);opacity:0;transition:opacity .35s}
+.sheet-wrap.on .sheet-bg{opacity:1}
+.sheet{position:absolute;left:10px;right:10px;bottom:calc(10px + var(--sb));padding:22px 18px 14px;border-radius:28px;background:linear-gradient(180deg,#121b30,#0a1121);border:1px solid var(--line2);box-shadow:0 30px 70px -20px rgba(0,0,0,.95);transform:translateY(115%);transition:transform .55s var(--spring)}
+.sheet-wrap.on .sheet{transform:none}
+.sh-ico{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;margin-bottom:14px;background:rgba(56,189,248,.16);color:var(--sky)}
+.sh-ico svg{width:27px;height:27px}
+.sh-ico.warn{background:rgba(251,191,36,.16);color:var(--amber)}
+.sh-ico.danger{background:rgba(244,63,94,.18);color:var(--red)}
+.sheet b{font-size:19px;display:block;font-weight:800}
+.sheet p{color:var(--muted);font-size:14.5px;margin-top:7px;line-height:1.45}
+.sh-btns{display:flex;gap:10px;margin-top:20px}
+
+/* уведомления */
+#toasts{position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));z-index:30;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;max-width:460px;width:100%;padding:11px 14px;border-radius:17px;background:#111a2c;border:1px solid var(--line2);box-shadow:0 18px 40px -14px rgba(0,0,0,.85);font-size:14px;font-weight:600;line-height:1.3;animation:tIn .55s var(--spring) both}
+.toast.out{animation:tOut .4s var(--ease) both}
+.toast i{width:26px;height:26px;flex:none;border-radius:9px;display:grid;place-items:center}
+.toast i svg{width:16px;height:16px}
+.toast.ok i{background:rgba(52,211,153,.2);color:var(--green)}
+.toast.err i{background:rgba(244,63,94,.2);color:var(--red)}
+.toast.info i{background:rgba(56,189,248,.2);color:var(--sky)}
+@keyframes tIn{from{transform:translateY(-24px) scale(.94);opacity:0}}
+@keyframes tOut{to{transform:translateY(-14px) scale(.96);opacity:0}}
+
+/* журнал */
+.lday{font-size:12px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin:16px 4px 6px}
+.lrow{display:flex;gap:12px;padding:10px 12px;border-radius:15px;background:rgba(148,163,184,.055);border:1px solid rgba(148,163,184,.08);margin-top:6px;animation:in .45s var(--ease) both}
+.lrow time{font-size:12.5px;font-weight:700;color:var(--dim);flex:none;width:40px;padding-top:1px}
+.lrow p{font-size:13.5px;line-height:1.4;color:#d6deef;-webkit-user-select:text;user-select:text}
+.lrow em{font-style:normal;font-size:10.5px;font-weight:800;color:#c4b5fd;background:rgba(167,139,250,.15);border-radius:6px;padding:1px 5px;margin-right:6px;vertical-align:1px}
+.lrow.bad{background:rgba(244,63,94,.09);border-color:rgba(251,113,133,.2)}
+.lrow.bad time{color:#fb7185}
+.lrow.ok time{color:#34d399}
+.lrow.warn time{color:#fbbf24}
+.empty{padding:40px 10px;text-align:center;color:var(--muted);font-size:14px}
+.more{margin-top:14px}
+
+/* настройки */
+.setrow{display:flex;align-items:center;gap:10px;padding:12px 0}
+.setrow+.setrow{border-top:1px solid var(--line)}
+.setrow .rt{flex:1;min-width:0}
+.setrow .rt b{display:block;font-size:14px;font-weight:650}
+.setrow .rt span{display:block;font-size:17px;font-weight:800;margin-top:2px}
+.bigval{display:flex;align-items:baseline;gap:8px;margin:2px 0 12px}
+.bigval b{font-size:34px;font-weight:850;letter-spacing:-.8px}
+.bigval span{color:var(--muted);font-size:13px}
+.steppr.wide{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.steppr.wide button{height:42px}
+.fl-st{margin-bottom:6px}
+.flrow{padding:11px 0}
+.flrow+.flrow{border-top:1px solid var(--line)}
+.flrow .fh{display:flex;align-items:center;gap:9px;margin-bottom:8px;font-size:14px;font-weight:700}
+.flrow .fh .lp{display:flex;gap:4px;margin-left:auto}
+.flrow .fh .lp i{width:10px;height:10px;border-radius:50%;background:#1a2335;border:1px solid rgba(148,163,184,.4)}
+.flrow .fh .lp i.on{background:var(--cyan);border-color:#a5f3fc;box-shadow:0 0 8px rgba(34,211,238,.8)}
+.flrow .fh .lp i.dis{background:none;border-style:dashed}
+.urow{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:6px 11px;padding:11px 0}
+.urow+.urow{border-top:1px solid var(--line)}
+.ava{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:15px;color:#0b1222}
+.urow .rt{flex:1;min-width:0}
+.urow .rt b{display:block;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.urow .rt span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.urow .ua2{grid-column:2/4;display:flex;gap:8px}
+.urow .ua2 button{flex:1;height:36px;border-radius:12px;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.35);color:#a7f3d0;font-size:13px;font-weight:750;transition:transform .18s var(--ease)}
+.urow .ua2 button:active{transform:scale(.95)}
+.urow .ua2 button.busy{animation:blink .8s infinite}
+.urow .role.r2{background:rgba(34,211,238,.13);border-color:rgba(34,211,238,.35);color:#a5f3fc}
+.urow .role.r1{background:rgba(167,139,250,.13);border-color:rgba(167,139,250,.35);color:#ddd6fe}
+.urow .ua{display:flex;gap:6px}
+.urow .ua button{height:34px;padding:0 10px;border-radius:11px;background:rgba(148,163,184,.1);border:1px solid var(--line);font-size:12.5px;font-weight:700;transition:transform .18s var(--ease)}
+.urow .ua button:active{transform:scale(.92)}
+.urow .ua button.go{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.35);color:#a7f3d0}
+.urow .ua button.no{color:#fda4af}
+.urow .ua button svg{width:16px;height:16px}
+.urow .ua button.busy{animation:blink .8s infinite}
+.addu{display:flex;gap:8px;margin-top:12px}
+.addu input{flex:1;min-width:0;height:44px;border-radius:14px;border:1px solid var(--line2);background:rgba(2,6,23,.5);padding:0 14px;font-size:15px;outline:none;transition:border-color .3s}
+.addu input:focus{border-color:rgba(34,211,238,.6)}
+.note{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:10px}
+
+/* заставка и экраны ошибок */
+#splash{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center;background:radial-gradient(80% 60% at 50% 38%,#0d1832,#050913);transition:opacity .8s var(--ease),visibility 0s .8s}
+.ready #splash{opacity:0;visibility:hidden}
+.sp-logo{position:relative;width:104px;height:104px;display:grid;place-items:center;margin-bottom:6px}
+.sp-logo::before{content:"";position:absolute;inset:-12px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,rgba(34,211,238,.9),transparent 95%);-webkit-mask:radial-gradient(closest-side,transparent 90%,#000 91%);mask:radial-gradient(closest-side,transparent 90%,#000 91%);animation:spin 1.3s linear infinite}
+.sp-logo .lg{width:104px;height:104px;border-radius:34px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(34,211,238,.24),rgba(99,102,241,.14));border:1px solid rgba(34,211,238,.35);box-shadow:0 20px 60px -16px rgba(34,211,238,.7);animation:breathe 2.6s ease-in-out infinite}
+.sp-logo .lg svg{width:54px;height:54px}
+@keyframes breathe{50%{transform:scale(1.05);box-shadow:0 20px 70px -10px rgba(34,211,238,.9)}}
+.sp-t{font-size:24px;font-weight:850;letter-spacing:-.3px}
+.sp-s{color:var(--muted);font-size:14.5px;min-height:40px;max-width:320px;line-height:1.4}
+.sp-steps{display:flex;gap:8px}
+.sp-steps i{width:30px;height:4px;border-radius:2px;background:rgba(148,163,184,.2);transition:background .5s,box-shadow .5s}
+.sp-steps i.on{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.sp-x .sp-logo::before{display:none}
+.sp-x .sp-steps{display:none}
+.sp-x .sp-logo .lg{animation:none}
+.sp-b{display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px;margin-top:8px}
+.sp-b:empty{display:none}
+.sp-id{font-size:13px;color:var(--muted)}
+.sp-id b{color:var(--text);-webkit-user-select:text;user-select:text}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media (max-width:360px){.hero-body{grid-template-columns:104px 1fr}.tank{width:104px;height:154px}.r-main{font-size:25px}.btn{font-size:14.5px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="tclip"><rect x="24" y="22" width="72" height="136" rx="16"/></clipPath>
+    <linearGradient id="gLiq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset=".3" stop-color="#22b8e6"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
+    <linearGradient id="gBrine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f5f9"/><stop offset=".3" stop-color="#a5c8dc"/><stop offset="1" stop-color="#3b5b86"/></linearGradient>
+    <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".18" stop-color="#fff" stop-opacity=".03"/><stop offset=".75" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+    <linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#3b82f6"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+    <linearGradient id="gRingOk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+    <linearGradient id="gRingW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+    <linearGradient id="gH2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34d399"/><stop offset=".45" stop-color="#a3e635"/><stop offset=".67" stop-color="#fbbf24"/><stop offset="1" stop-color="#fb7185"/></linearGradient>
+    <linearGradient id="gLogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#818cf8"/></linearGradient>
+  </defs>
+</svg>
+<div class="bg"><i class="a"></i><i class="b"></i><i class="c"></i><i class="r"></i><div class="grid"></div></div>
+
+<div id="app">
+  <header class="top">
+    <div class="logo" id="logo"></div>
+    <div class="ttl"><b>Электролиз</b><span id="sub">Пульт управления</span></div>
+    <div class="net wait" id="net"><i></i><span>Связь</span></div>
+  </header>
+  <main>
+    <section class="view on" id="v-st">
+      <div class="banner" id="banner"><div class="bi"></div><div class="bt"><b></b><span></span></div></div>
+      <div class="subchips" id="chips"></div>
+      <div class="seg" id="stsw"><i class="pill"></i><button class="on" data-i="0"><i class="dot"></i>Станция 1</button><button data-i="1"><i class="dot"></i>Станция 2</button></div>
+      <div class="pager"><div class="track" id="track"></div></div>
+    </section>
+    <section class="view" id="v-gen"></section>
+    <section class="view" id="v-log"></section>
+    <section class="view" id="v-set"></section>
+  </main>
+  <div class="abar" id="abar"></div>
+  <nav class="tabs" id="tabs">
+    <i class="ind"></i>
+    <button class="on" data-v="st"><span class="ti"></span><span>Станции</span></button>
+    <button data-v="gen"><span class="ti"></span><span>Общее</span></button>
+    <button data-v="log"><span class="ti"></span><span>Журнал</span></button>
+    <button data-v="set" class="hid"><span class="ti"></span><span>Настройки</span><i class="badge" id="badge"></i></button>
+  </nav>
+</div>
+<div id="toasts"></div>
+<div class="sheet-wrap" id="sheet"><div class="sheet-bg"></div><div class="sheet"><div class="sh-ico"></div><b></b><p></p><div class="sh-btns"><button class="btn ghost" data-r="0">Отмена</button><button class="btn primary" data-r="1">Да</button></div></div></div>
+<div id="splash"><div class="sp-logo"><div class="lg"></div></div><div class="sp-t">Электролиз</div><div class="sp-s" id="spS">Подготовка пульта…</div><div class="sp-steps"><i></i><i></i><i></i></div><div class="sp-b" id="spB"></div></div>
+
+<script>
+(() => {
+'use strict';
+// ============================================================================
+//  Параметры: адрес страницы даёт бот ESP32
+//  ?d=<номер установки>&p=<открытый ключ ESP32>[&w=<сервер wss>][&u=&k=<логин сервера>][&n=<название>]
+// ============================================================================
+const TG = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+const Q = new URLSearchParams(location.search);
+const P = { d: (Q.get('d') || '').toLowerCase(), p: Q.get('p') || '', w: Q.get('w') || 'wss://broker.hivemq.com:8884/mqtt',
+            u: Q.get('u') || '', k: Q.get('k') || '', n: Q.get('n') || '' };
+const INIT = TG ? (TG.initData || '') : '';
+const HAS_DEV = /^[0-9a-f]{16}$/.test(P.d) && P.p.length > 80;
+const MODE = Q.has('demo') || !HAS_DEV ? 'demo' : INIT ? 'live' : 'notg';
+const TGUSER = TG && TG.initDataUnsafe && TG.initDataUnsafe.user ? TG.initDataUnsafe.user : null;
+
+const tgv = v => { try { return !!TG && TG.isVersionAtLeast(v); } catch (e) { return false; } };
+if (TG) {
+  const t = f => { try { f(); } catch (e) {} };
+  t(() => TG.ready()); t(() => TG.expand());
+  if (tgv('6.1')) { t(() => TG.setHeaderColor('#050913')); t(() => TG.setBackgroundColor('#050913')); }
+  if (tgv('7.10')) t(() => TG.setBottomBarColor('#070b16'));
+  if (tgv('7.7')) t(() => TG.disableVerticalSwipes());
+}
+const hap = {};
+['tap:impactOccurred:light', 'hit:impactOccurred:medium', 'ok:notificationOccurred:success', 'err:notificationOccurred:error',
+ 'warn:notificationOccurred:warning', 'sel:selectionChanged:'].forEach(s => {
+  const [k, f, a] = s.split(':');
+  hap[k] = () => { try { if (tgv('6.1') && TG.HapticFeedback) TG.HapticFeedback[f](a || undefined); } catch (e) {} };
+});
+
+// ============================================================================
+//  Значки
+// ============================================================================
+const SV = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+const I = {
+  play: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><rect fill="currentColor" x="6.5" y="5" width="4" height="14" rx="1.3"/><rect fill="currentColor" x="13.5" y="5" width="4" height="14" rx="1.3"/></svg>',
+  next: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 5.6v12.8a1 1 0 0 0 1.55.83l9.1-6.4a1 1 0 0 0 0-1.66l-9.1-6.4A1 1 0 0 0 5 5.6z"/><rect fill="currentColor" x="17" y="5" width="2.6" height="14" rx="1.3"/></svg>',
+  stop: '<svg viewBox="0 0 24 24"><rect fill="currentColor" x="6" y="6" width="12" height="12" rx="2.6"/></svg>',
+  drain: SV('<path d="M12 3.5s5.5 6 5.5 9.6a5.5 5.5 0 0 1-11 0C6.5 9.5 12 3.5 12 3.5z"/><path d="M12 10.3v5.6M9.7 13.8 12 16.1l2.3-2.3"/>'),
+  drop: SV('<path d="M12 3.2s6.2 6.7 6.2 10.8a6.2 6.2 0 0 1-12.4 0C5.8 9.9 12 3.2 12 3.2z"/><path d="M9.2 14.4a3 3 0 0 0 2.3 2.6"/>'),
+  salt: SV('<path d="M12 3 19.5 7.2v9.6L12 21l-7.5-4.2V7.2z"/><path d="m4.5 7.2 7.5 4.3 7.5-4.3M12 11.5V21"/>'),
+  bolt: SV('<path d="M13.2 2.8 5.6 13.2h5.9l-.9 8 7.8-10.6h-6z"/>'),
+  reset: SV('<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4.5V9h4.5"/>'),
+  valve: SV('<path d="M3.5 8v8l8.5-4zM20.5 8v8L12 12z"/><path d="M12 12V5.5M9 5.5h6"/>'),
+  pump: SV('<circle cx="12" cy="12" r="8.2"/><path d="M12 12 8.6 6.4M12 12l6.5 1.3M12 12l-3 6.4"/><circle cx="12" cy="12" r="1.5"/>'),
+  fan: SV('<circle cx="12" cy="12" r="1.7"/><path d="M12 10.3c0-3.6.9-6.3 3.2-6.3 2.6 0 3 3.4.2 5.6M13.7 12c3.6 0 6.3.9 6.3 3.2 0 2.6-3.4 3-5.6.2M12 13.7c0 3.6-.9 6.3-3.2 6.3-2.6 0-3-3.4-.2-5.6M10.3 12C6.7 12 4 11.1 4 8.8c0-2.6 3.4-3 5.6-.2"/>'),
+  snow: SV('<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="m9.6 4.6 2.4 2 2.4-2M9.6 19.4l2.4-2 2.4 2"/>'),
+  bulb: SV('<path d="M9.2 18h5.6M10.2 21h3.6"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>'),
+  shield: SV('<path d="M12 3 5 6v5.5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.4 10"/>'),
+  list: SV('<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2.6"/>'),
+  gear: SV('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+  tank: SV('<rect x="5" y="3.5" width="14" height="17" rx="3.2"/><path d="M5 12.5c2.3-1.3 4.7-1.3 7 0s4.7 1.3 7 0"/>'),
+  grid: SV('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'),
+  users: SV('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.6 14.4c1.7.8 2.7 2.9 3 5.6"/>'),
+  check: SV('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+  x: SV('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),
+  alert: SV('<path d="M10.3 4.2 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.2M12 16.9v.1"/>'),
+  info: SV('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.3M12 7.9v.1"/>'),
+  lock: SV('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>'),
+  wind: SV('<path d="M3 8.5h10.5A2.5 2.5 0 1 0 11 6M3 12.5h15.5a2.5 2.5 0 1 1-2.5 2.5M3 16.5h8"/>'),
+  refresh: SV('<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5V9h-4.5"/>'),
+  hour: SV('<path d="M7 3.5h10M7 20.5h10M8 3.5c0 4 4 5 4 8.5s-4 4.5-4 8.5M16 3.5c0 4-4 5-4 8.5s4 4.5 4 8.5"/>'),
+  hand: SV('<path d="M8 13.5V6a1.5 1.5 0 0 1 3 0v5M11 5a1.5 1.5 0 0 1 3 0v6M14 6a1.5 1.5 0 0 1 3 0v6M17 9a1.5 1.5 0 0 1 3 0v4.5a7.5 7.5 0 0 1-7.5 7.5h-.6a7 7 0 0 1-5.6-2.8L3.9 15.6a1.6 1.6 0 0 1 2.4-2.1L8 15.2"/>'),
+  plug: SV('<path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0zM12 17v4"/>'),
+  timer: SV('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.6M9.5 2.8h5"/>'),
+  float: SV('<path d="M12 3v7"/><circle cx="12" cy="14" r="4.2"/><path d="M3 20c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0"/>'),
+  logo: '<svg viewBox="0 0 24 24"><path d="M12 2.6s7 7.6 7 12.2a7 7 0 0 1-14 0C5 10.2 12 2.6 12 2.6z" fill="none" stroke="url(#gLogo)" stroke-width="1.8"/><path d="M12.9 8.4 9.3 14h3.1l-.7 4.4 3.8-5.8h-3.1z" fill="url(#gLogo)"/></svg>'
+};
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function txt(el, v) { v = String(v); if (el._t !== v) { el._t = v; el.textContent = v; } }
+function htm(el, v) { if (el._h !== v) { el._h = v; el.innerHTML = v; } }
+function cls(el, c, on) { if (el.classList.contains(c) !== !!on) el.classList.toggle(c, !!on); }
+function setCls(el, base, c) { const v = base + (c ? ' ' + c : ''); if (el._c !== v) { el._c = v; el.setAttribute('class', v); } }
+function att(el, a, v) { v = String(v); if (el['_a' + a] !== v) { el['_a' + a] = v; el.setAttribute(a, v); } }
+function sty(el, p, v) { if (el['_s' + p] !== v) { el['_s' + p] = v; el.style.setProperty(p, v); } }
+
+// ============================================================================
+//  Названия (как в прошивке)
+// ============================================================================
+const STAGES = ['Ожидание пуска', 'Закрытие крана слива', 'Ожидание насоса соли', 'Открытие крана соли', 'Набор соли',
+  'Остановка насоса соли', 'Закрытие крана соли', 'Ждёт «Далее»', 'Набор воды', 'Ждёт «Далее»', 'Подготовка',
+  'Электролиз', 'Электролиз завершён', 'Открытие крана слива', 'Слив', 'Слив остатка', 'Закрытие крана слива'];
+const REASONS = ['норма', 'оператор нажал «Стоп»', 'контроллер перезапускался', 'аварийный стоп', 'авария сети (реле контроля фаз)',
+  'авария насоса соли (токовое реле)', 'авария вентиляции (токовое реле)', 'авария кондиционера (токовое реле)',
+  'авария трансформатора (токовое реле)', 'водород выше порога', 'датчик водорода не отвечает', 'уровень ниже трансформатора',
+  'кран соли не дошёл до положения', 'кран слива не дошёл до положения', 'соль не набралась за заданное время',
+  'вода не набралась за заданное время', 'слив не закончился за заданное время', 'уровень воды не набран',
+  'датчик водорода прогревается', 'в бочке осталась жидкость', 'команда не подходит для текущего режима',
+  'станция работает, сначала «Стоп» или «Сброс»', 'неверная команда', 'общий кран слива не дошёл до положения',
+  'насос соли занят другой станцией', 'ни один кран соли не открыт в ручном режиме', 'цикл завершён, нужен слив или сброс',
+  'неисправность поплавков, администратор должен отключить неисправный'];
+const LEVELS = ['Нулевой', 'Трансформатор', 'Соль', 'Вода'];
+const LEVELS_G = ['нулевой', 'трансформатора', 'соли', 'воды'];
+const MODES = ['Ручной', 'Полуавтомат', 'Автомат'];
+const R_NOT_EMPTY = 19;
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const pad = n => String(n).padStart(2, '0');
+const hms = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 3600) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60); };
+const durm = m => m >= 60 ? Math.floor(m / 60) + ' ч ' + pad(m % 60) + ' мин' : m + ' мин';
+const durs = s => s >= 3600 ? Math.floor(s / 3600) + ' ч ' + pad(Math.floor(s / 60) % 60) + ' мин' : Math.floor(s / 60) + ' мин';
+const posText = p => p === 1 ? 'Открыт' : p === 2 ? 'Закрыт' : p === 3 ? 'Ошибка концевиков' : 'Движется';
+const lvBit = (x, l) => { const m = (x.fr >> (l * 2)) & 1, f = (x.fr >> (l * 2 + 1)) & 1, c = (x.fc >> (l * 2)) & 3; return c === 1 ? !!m : c === 2 ? !!f : !!(m || f); };
+const topLevel = x => { let t = -1; for (let l = 0; l < 4; l++) if (lvBit(x, l)) t = l; return t; };
+const stFault = x => !x.tc || x.sf || x.df || x.hx || x.hh;
+const held = x => x.p && x.r > 1;                           // пауза не от кнопки «Стоп», а от защиты
+const running = x => x.m !== 0 && x.g !== 0 && x.g !== 12 && !x.p;
+
+// ============================================================================
+//  Байты, MQTT поверх WebSocket, шифрование
+// ============================================================================
+const enc = new TextEncoder(), dec = new TextDecoder();
+const u8 = a => a instanceof Uint8Array ? a : new Uint8Array(a);
+function cat(...a) { let n = 0; a.forEach(x => n += x.length); const o = new Uint8Array(n); let i = 0; a.forEach(x => { o.set(x, i); i += x.length; }); return o; }
+const hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+function b64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+const be32 = v => new Uint8Array([v >>> 24, (v >>> 16) & 255, (v >>> 8) & 255, v & 255]);
+const rd32 = (b, o) => b[o] * 16777216 + (b[o + 1] << 16) + (b[o + 2] << 8) + b[o + 3];
+function mq(type, flags, body) {
+  const h = [(type << 4) | flags]; let x = body.length;
+  do { let b = x % 128; x = Math.floor(x / 128); if (x > 0) b |= 128; h.push(b); } while (x > 0);
+  return cat(new Uint8Array(h), body);
+}
+const mstr = s => { const b = enc.encode(s); return cat(new Uint8Array([b.length >> 8, b.length & 255]), b); };
+const mConnect = (id, u, p, keep) => mq(1, 0, cat(mstr('MQTT'), new Uint8Array([4, 2 | (u ? 0x80 : 0) | (p ? 0x40 : 0), keep >> 8, keep & 255]), mstr(id), u ? mstr(u) : new Uint8Array(0), p ? mstr(p) : new Uint8Array(0)));
+const mSub = (id, t) => mq(8, 2, cat(new Uint8Array([id >> 8, id & 255]), mstr(t), new Uint8Array([0])));
+const mPub = (t, pl) => mq(3, 0, cat(mstr(t), pl));
+const PINGREQ = new Uint8Array([0xC0, 0]);
+
+class Link {
+  constructor(cb) {
+    this.cb = cb; this.ctr = 0; this.n = 0; this.q = Promise.resolve(); this.rq = Promise.resolve(); this.pend = new Map();
+    this.phase = ''; this.ws = null; this.up = false; this.sn = ''; this.pre = ''; this.rx = 0; this.lastRx = 0;
+    this.welcomed = false; this.helloAt = 0; this.backoff = 800; this.lastPing = 0; this.lastCmdPing = 0; this.dead = false;
+  }
+  async init() {
+    const sub = crypto.subtle;
+    this.espPub = b64u(P.p);
+    if (this.espPub.length !== 65) throw new Error('key');
+    const kp = await sub.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
+    this.epk = u8(await sub.exportKey('raw', kp.publicKey));
+    const espKey = await sub.importKey('raw', this.espPub, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+    const shared = await sub.deriveBits({ name: 'ECDH', public: espKey }, kp.privateKey, 256);
+    const hk = await sub.importKey('raw', shared, 'HKDF', false, ['deriveBits']);
+    const keys = u8(await sub.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode(P.d), info: cat(enc.encode('elz1'), this.epk, this.espPub) }, hk, 256));
+    this.kc = await sub.importKey('raw', keys.slice(0, 16), 'AES-GCM', false, ['encrypt']);
+    this.ke = await sub.importKey('raw', keys.slice(16), 'AES-GCM', false, ['decrypt']);
+    this.sid = hex(u8(await sub.digest('SHA-256', this.epk))).slice(0, 16);
+    this.base = 'elz/' + P.d;
+  }
+  start() {
+    this.connect();
+    this.timer = setInterval(() => this.tick(), 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.wake(); });
+  }
+  stop() { this.dead = true; clearInterval(this.timer); clearTimeout(this.rt); if (this.ws) try { this.ws.close(); } catch (e) {} }
+  wake() {
+    if (this.dead) return;
+    if (!this.ws || this.ws.readyState > 1) { clearTimeout(this.rt); this.backoff = 800; this.connect(); }
+    else if (this.up && Date.now() - this.lastRx > 4000) this.hello();
+  }
+  setPhase(p) { if (this.phase !== p) { this.phase = p; this.cb.phase(p); } }
+  connect() {
+    if (this.dead) return;
+    let ws;
+    try { ws = new WebSocket(P.w, ['mqtt']); } catch (e) { this.retry(); return; }
+    ws.binaryType = 'arraybuffer';
+    this.ws = ws; this.buf = new Uint8Array(0); this.up = false;
+    if (!this.welcomed) this.setPhase('mqtt'); else this.setPhase('lost');
+    const cid = 'elzp-' + hex(crypto.getRandomValues(new Uint8Array(6)));
+    ws.onopen = () => { ws.send(mConnect(cid, P.u, P.k, 45)); this.lastPing = Date.now(); };
+    ws.onmessage = e => { if (this.ws === ws) this.onData(u8(e.data)); };
+    ws.onclose = () => { if (this.ws !== ws) return; this.ws = null; this.up = false; if (this.welcomed) this.setPhase('lost'); this.retry(); };
+    ws.onerror = () => {};
+    clearTimeout(this.ct);
+    this.ct = setTimeout(() => { if (this.ws === ws && !this.up) try { ws.close(); } catch (e) {} }, 12000);
+  }
+  retry() { if (this.dead) return; clearTimeout(this.rt); this.rt = setTimeout(() => this.connect(), this.backoff); this.backoff = Math.min(this.backoff * 2, 10000); }
+  onData(chunk) {
+    this.buf = this.buf.length ? cat(this.buf, chunk) : chunk;
+    for (;;) {
+      const b = this.buf;
+      if (b.length < 2) return;
+      let mul = 1, len = 0, i = 1, c;
+      do { if (i >= b.length) return; c = b[i++]; len += (c & 127) * mul; mul *= 128; } while ((c & 128) && i < 5);
+      if (b.length < i + len) return;
+      const type = b[0] >> 4, flags = b[0] & 15, body = b.slice(i, i + len);
+      this.buf = b.slice(i + len);
+      this.onPacket(type, flags, body);
+    }
+  }
+  onPacket(type, flags, b) {
+    if (type === 2) {
+      if (b[1] !== 0) { this.cb.fatal('Сервер связи не принял подключение', 'Код ' + b[1] + '. Проверьте настройки сервера в ESP32.'); this.stop(); return; }
+      this.ws.send(mSub(1, this.base + '/s/' + this.sid));
+    } else if (type === 9) {
+      this.up = true; this.backoff = 800; clearTimeout(this.ct);
+      if (!this.welcomed) this.setPhase('dev');
+      this.hello();
+    } else if (type === 3) {
+      const tl = (b[0] << 8) | b[1];
+      let off = 2 + tl;
+      if ((flags >> 1) & 3) off += 2;
+      this.onPublish(b.slice(off));
+    }
+  }
+  raw(topic, pl) { if (this.ws && this.ws.readyState === 1) this.ws.send(mPub(topic, pl)); }
+  hello() {
+    this.helloAt = Date.now();
+    this.q = this.q.then(async () => {
+      const ctr = ++this.ctr;
+      const ct = u8(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: cat(new Uint8Array(8), be32(ctr)) }, this.kc, enc.encode(JSON.stringify({ i: INIT, v: 1 }))));
+      this.raw(this.base + '/h', cat(new Uint8Array([1]), this.epk, be32(ctr), ct));
+    }).catch(() => {});
+  }
+  send(a) {
+    const n = ++this.n;
+    this.q = this.q.then(async () => {
+      const ctr = ++this.ctr;
+      const ct = u8(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: cat(new Uint8Array(8), be32(ctr)) }, this.kc, enc.encode(JSON.stringify({ s: this.sn, n, a }))));
+      this.raw(this.base + '/c/' + this.sid, cat(new Uint8Array([1]), be32(ctr), ct));
+    }).catch(() => {});
+    return n;
+  }
+  act(a) {
+    return new Promise(res => {
+      if (!this.up || (this.phase !== 'ok' && !(this.phase === 'noaccess' && a === 'req'))) { res({ ok: 0, rc: -1, m: 'Нет связи с установкой' }); return; }
+      const n = this.send(a);
+      this.pend.set(n, { res, t: setTimeout(() => this.done(n, { ok: 0, rc: -1, m: 'Установка не ответила' }), 12000) });
+    });
+  }
+  done(n, r) { const p = this.pend.get(n); if (!p) return; clearTimeout(p.t); this.pend.delete(n); p.res(r); }
+  onPublish(p) {
+    this.rq = this.rq.then(async () => {
+      if (p.length < 13 + 16 || p[0] !== 1) return;
+      const pre = hex(p.subarray(1, 9)), ctr = rd32(p, 9);
+      let m;
+      try { m = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: p.slice(1, 13) }, this.ke, p.slice(13)))); } catch (e) { return; }
+      if (pre !== this.pre) { if (m.t !== 'w') return; this.pre = pre; this.rx = 0; }
+      if (ctr <= this.rx) return;
+      this.rx = ctr; this.lastRx = Date.now();
+      try { this.onMsg(m); } catch (e) { console.error('ui', e); }   // ошибка экрана не должна рвать связь
+    }).catch(() => {});
+  }
+  onMsg(m) {
+    if (m.t === 'w') {
+      if (m.r < 0) { this.stop(); this.cb.fatal('Нет доступа', m.e || 'Не удалось проверить Telegram.'); return; }
+      if (m.s) this.sn = m.s;
+      this.welcomed = true; this.lastCmdPing = Date.now();
+      this.setPhase(m.r > 0 ? 'ok' : 'noaccess');
+      this.cb.welcome(m);
+    } else if (m.t === 's') {
+      if (this.phase === 'lost') this.setPhase('ok');
+      this.cb.state(m);
+    } else if (m.t === 'a') {
+      const p = this.pend.get(m.n);
+      if (p) { clearTimeout(p.t); p.t = setTimeout(() => this.done(m.n, { ok: 0, rc: -1, m: 'Контроллер не ответил' }), 25000); }
+    } else if (m.t === 'r' || m.t === 'j' || m.t === 'u') this.done(m.n, m);
+  }
+  tick() {
+    if (this.dead) return;
+    const now = Date.now();
+    if (this.ws && this.ws.readyState === 1 && now - this.lastPing > 20000) { this.ws.send(PINGREQ); this.lastPing = now; }
+    if (!this.up) return;
+    if ((!this.welcomed || this.phase === 'lost') && now - this.helloAt > 4000) this.hello();
+    if (this.phase === 'ok' && now - this.lastRx > 10000) { this.setPhase('lost'); this.hello(); }
+    if (this.welcomed && this.phase !== 'lost' && now - this.lastCmdPing > 15000) { this.lastCmdPing = now; this.send('ping'); }
+  }
+}
+
+// ============================================================================
+//  Демонстрация: модель установки прямо в странице
+// ============================================================================
+class Sim {
+  constructor(cb) {
+    this.cb = cb; this.n = 0;
+    this.c = { el: 240, ts: 20, tw: 30, td: 25, tt: 60, va: 5, h2: [450, 450], fc: [[0, 0, 0, 0], [0, 0, 0, 0]] };
+    this.g = { mn: 0, ma: 0, cd: 2, cf: 0, li: 5, al: 0, cdT: 0, cdGoal: 2, vent: 0 };
+    this.s = [this.mk(1), this.mk(2)];
+    const a = this.s[0];
+    Object.assign(a, { g: 11, lv: 3, rm: 240 * 60 * 0.38, tr: 1, h: 236, hm: 248, cy: 2 * 3600 + 31 * 60 });
+    this.users = [[7000000001, 2, 'Администратор'], [7000000002, 1, 'Оператор смены']];
+    this.req = [[7000000003, 'Новый сотрудник']];
+    this.log = [];
+    const t0 = Date.now() - 3 * 3600e3;
+    [['Пульт ESP32 запущен', 0], ['Бот на связи', 1], ['Администратор: Пуск станции 1, выполнено', 52], ['Станция 1: этап «Набор соли»', 53],
+     ['Станция 1: этап «Набор воды»', 58], ['Станция 1: этап «Электролиз»', 62], ['Запрос доступа: Новый сотрудник (ID 7000000003)', 140]]
+      .forEach(([t, m]) => this.log.push(this.stamp(t0 + m * 60e3) + '  ' + t));
+    this.last = performance.now();
+    setInterval(() => this.step(), 250);
+    setTimeout(() => cb.welcome({ t: 'w', r: 2, n: TGUSER ? (TGUSER.first_name + (TGUSER.last_name ? ' ' + TGUSER.last_name : '')) : 'Гость', u: TGUSER ? TGUSER.id : 0 }), 900);
+    setTimeout(() => this.emit(), 1300);
+  }
+  mk(n) { return { n, m: 2, g: 0, p: 0, r: 0, rm: 240 * 60, lv: -1, sp: 2, dp: 2, sf: 0, df: 0, h: 70 + n * 9, tr: 0, wa: 0, tc: 1, hx: 0, hh: 0, fw: 0, cy: -1, hm: 0, pz: 0, t: 0, mvS: 0, mvD: 0, goalS: 2, goalD: 2, mp: 0 }; }
+  stamp(ms) { const d = new Date(ms); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
+  note(t) { this.log.push(this.stamp(Date.now()) + '  ' + t); if (this.log.length > 400) this.log.shift(); }
+  pumpOwner() { for (const x of this.s) if (x.m !== 0 && !x.p && x.g === 4) return x.n; return 0; }
+  setStage(x, g) { x.g = g; x.t = 0; if (g !== 5 && g !== 2) this.note('Станция ' + x.n + ': этап «' + STAGES[g] + '»'); }
+  step() {
+    const now = performance.now(), dt = Math.min(1, (now - this.last) / 1000); this.last = now;
+    for (const x of this.s) this.stepSt(x, dt);
+    const g = this.g;
+    if (g.cd !== g.cdGoal) { g.cdT += dt; if (g.cdT > 1.6) g.cd = g.cdGoal; }
+    this.tick = (this.tick || 0) + dt;
+    if (this.tick >= 1) { this.tick = 0; this.emit(); }
+  }
+  stepSt(x, dt) {
+    x.t += dt;
+    if (x.mvS) { x.mvS -= dt; if (x.mvS <= 0) { x.mvS = 0; x.sp = x.goalS; } }
+    if (x.mvD) { x.mvD -= dt; if (x.mvD <= 0) { x.mvD = 0; x.dp = x.goalD; } }
+    const thr = this.c.h2[x.n - 1];
+    const target = Date.now() < (x.gas || 0) ? thr + 45 : x.tr ? thr * 0.52 + Math.sin(Date.now() / 9000 + x.n) * 22 : 66 + x.n * 7;
+    x.h += (target - x.h) * Math.min(1, dt * 0.25) + (Math.random() - 0.5) * 3;
+    if (x.tr && x.h > x.hm) x.hm = Math.round(x.h);
+    x.hh = x.h >= thr ? 1 : 0;
+    if (x.cy >= 0) x.cy += dt;
+    if (x.m === 0) {
+      if (x.wa && x.lv < 3 && x.t > 3) { x.lv++; x.t = 0; }
+      if (x.mp && x.sp === 1 && x.lv < 2 && x.t > 2) { x.lv++; x.t = 0; }
+      if (x.dp === 1 && x.lv >= 0 && x.t > 1.5) { x.lv--; x.t = 0; }
+      return;
+    }
+    if (x.p) return;
+    const mv = (k, goal) => { if (k === 's') { x.goalS = goal; x.sp = 0; x.mvS = 1.4; } else { x.goalD = goal; x.dp = 0; x.mvD = 1.4; } };
+    switch (x.g) {
+      case 1: if (x.t < 0.05) mv('d', 2); if (!x.mvD && x.t > 1.5) this.setStage(x, this.s.some(o => o !== x && o.g === 4 && !o.p) ? 2 : 3); break;
+      case 2: if (!this.s.some(o => o !== x && o.g === 4 && !o.p)) this.setStage(x, 3); break;
+      case 3: if (x.t < 0.05) mv('s', 1); if (!x.mvS && x.t > 1.5) this.setStage(x, 4); break;
+      case 4: if (x.t > 1.8) { x.lv++; x.t = 0.01; if (x.lv >= 2) this.setStage(x, 5); } break;
+      case 5: if (x.t > 0.6) this.setStage(x, 6); break;
+      case 6: if (x.t < 0.05) mv('s', 2); if (!x.mvS && x.t > 1.5) this.setStage(x, x.m === 1 ? 7 : 8); break;
+      case 8: x.wa = 1; if (x.t > 3.2) { x.lv = 3; x.wa = 0; this.setStage(x, x.m === 1 ? 9 : 10); } break;
+      case 10: if (x.t > 2.5) { this.setStage(x, 11); x.tr = 1; } break;
+      case 11: x.tr = 1; x.rm -= dt * 60;
+        if (x.rm <= 0) { x.rm = 0; x.tr = 0; this.setStage(x, 12); this.note('Станция ' + x.n + ': электролиз завершён'); this.cb.toast && this.cb.toast('ok', 'Станция ' + x.n + ': электролиз завершён'); }
+        break;
+      case 13: if (x.t < 0.05) mv('d', 1); if (!x.mvD && x.t > 1.5) this.setStage(x, 14); break;
+      case 14: if (x.t > 1.3) { x.lv--; x.t = 0.01; if (x.lv < 0) this.setStage(x, 15); } break;
+      case 15: if (x.t > 2.5) this.setStage(x, 16); break;
+      case 16: if (x.t < 0.05) mv('d', 2); if (!x.mvD && x.t > 1.5) { this.setStage(x, 0); x.rm = this.c.el * 60; x.cy = -1; this.note('Станция ' + x.n + ': слив завершён, бочка готова к новому циклу'); } break;
+    }
+  }
+  state() {
+    const g = this.g, own = this.pumpOwner();
+    const pu = own || this.s.some(x => x.mp) ? 1 : 0;
+    const anyTr = this.s.some(x => x.tr);
+    const fcp = s => this.c.fc[s].reduce((a, v, l) => a | (v << (l * 2)), 0);
+    const st = this.s.map((x, i) => {
+      let fr = 0; for (let l = 0; l <= x.lv && l < 4; l++) fr |= 3 << (l * 2);
+      return { n: x.n, m: x.m, g: x.g, p: x.p, r: x.r, rm: Math.round(x.rm), fr, fw: x.fw, fc: fcp(i), sp: x.sp, sf: x.sf, dp: x.dp, df: x.df,
+               h: Math.max(0, Math.round(x.h)), ht: this.c.h2[i], hh: x.hh, hx: x.hx, tc: x.tc, tr: x.tr, wa: x.wa || (x.m === 0 && x.wa) ? 1 : 0,
+               cy: x.cy < 0 ? -1 : Math.round(x.cy), hm: x.hm, pz: x.pz };
+    });
+    const d = new Date();
+    const al = g.al;
+    const ok = !al && !g.cf && st.every(x => x.tc && !x.sf && !x.df && !x.hx && !x.hh && !x.fw);
+    return { t: 's', tm: pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()),
+             fw: '0.3', mv: '1.0', hs: 1, lk: 1, ok: ok ? 1 : 0, dm: 1, al, wd: 1, es: 1, pu, po: own, ve: anyTr || g.mn ? 1 : 0, ac: anyTr || g.ma ? 1 : 0,
+             mp: this.s.some(x => x.mp) ? 1 : 0, mn: g.mn, ma: g.ma, cd: g.cd, cf: g.cf, li: g.li, rq: this.req.length, s: st, c: JSON.parse(JSON.stringify(this.c)) };
+  }
+  emit() { this.cb.state(this.state()); }
+  act(a) {
+    return new Promise(res => setTimeout(() => { const r = this.exec(a); setTimeout(() => this.emit(), 60); res(r); }, 380 + Math.random() * 380));
+  }
+  exec(a) {
+    const p = a.split(':'), c = p[0], n = parseInt(p[1] || '0', 10), v = p[2];
+    const x = n >= 1 && n <= 2 ? this.s[n - 1] : null;
+    const R = (ok, m, rc) => { const r = { t: 'r', ok: ok ? 1 : 0, rc: rc || 0, m }; return r; };
+    const done = (lbl) => { this.note('Администратор: ' + lbl + ', выполнено'); return R(1, lbl + ': выполнено'); };
+    const fail = (lbl, rc) => { this.note('Администратор: ' + lbl + ', отказ: ' + REASONS[rc]); return R(0, lbl + ': ' + REASONS[rc], rc); };
+    const st = 'станции ' + n;
+    if (c === 'jr') { const pg = n || 0, l = this.log.slice().reverse().slice(pg * 20, pg * 20 + 20); return { t: 'j', p: pg, l }; }
+    if (c === 'us') return { t: 'u', l: this.users.slice(), q: this.req.slice() };
+    if (c === 'req') return R(1, 'Запрос отправлен администратору');
+    if (c === 'ua' || c === 'ur' || c === 'un' || c === 'ux') {
+      const id = parseInt(p[1], 10), role = parseInt(p[2] || '0', 10);
+      const u = this.users.find(z => z[0] === id), rq = this.req.find(z => z[0] === id);
+      if (c === 'un') { this.req = this.req.filter(z => z[0] !== id); return R(1, 'Запрос отклонён: ' + (rq ? rq[1] : 'ID ' + id)); }
+      if (c === 'ux') {
+        if (!u) return R(0, 'Сотрудник не найден', 22);
+        if (u[1] === 2 && this.users.filter(z => z[1] === 2).length <= 1) return R(0, 'Нельзя: это единственный администратор', 22);
+        this.users = this.users.filter(z => z[0] !== id); return R(1, 'Удалён: ' + u[2]);
+      }
+      if (u && u[1] === 2 && role !== 2 && this.users.filter(z => z[1] === 2).length <= 1) return R(0, 'Нельзя: это единственный администратор', 22);
+      const name = u ? u[2] : rq ? rq[1] : 'ID ' + id;
+      if (u) u[1] = role; else this.users.push([id, role, name]);
+      this.req = this.req.filter(z => z[0] !== id);
+      return R(1, (c === 'ua' ? 'Доступ выдан: ' : 'Роль изменена: ') + name + ', ' + (role === 2 ? 'администратор' : 'оператор'));
+    }
+    if (c === 'test') {
+      const y = this.s[0];
+      y.hh = 1; y.h = this.c.h2[0] + 45; y.gas = Date.now() + 7000; if (running(y)) { y.p = 1; y.r = 9; y.tr = 0; y.pz++; }
+      this.note('🚨 Станция 1: водород выше порога'); setTimeout(() => { this.note('✅ Станция 1: устранено: водород выше порога'); }, 7000);
+      return R(1, 'Тест аварии: водород выше порога на станции 1');
+    }
+    if (c === 'sa') { this.s.forEach(y => { if (running(y)) { y.p = 1; y.r = 1; y.tr = 0; y.wa = 0; y.pz++; } }); return done('Стоп обеих станций'); }
+    if (c === 'vn' || c === 'ac') { const k = c === 'vn' ? 'mn' : 'ma'; this.g[k] = v === '1' ? 1 : 0; return done((c === 'vn' ? 'Вентиляция' : 'Кондиционер') + ' вручную: ' + (v === '1' ? 'включить' : 'выключить')); }
+    if (c === 'cd') { this.g.cdGoal = v === '1' ? 1 : 2; if (this.g.cd !== this.g.cdGoal) { this.g.cd = 0; this.g.cdT = 0; } return done('Общий кран слива: ' + (v === '1' ? 'открыть' : 'закрыть')); }
+    if (c === 'li') { if (v === '1') this.g.li |= 1 << (n - 1); else this.g.li &= ~(1 << (n - 1)); return done('Свет ' + n + ': ' + (v === '1' ? 'включить' : 'выключить')); }
+    const lim = { se: ['el', 1, 1440, 'Время электролиза', ' мин'], tS: ['ts', 1, 240, 'Максимум на набор соли', ' мин'], tW: ['tw', 1, 240, 'Максимум на набор воды', ' мин'],
+                  tD: ['td', 1, 240, 'Максимум на слив', ' мин'], tT: ['tt', 0, 3600, 'Слив остатка', ' сек'], tV: ['va', 0, 120, 'Вентиляция после остановки', ' мин'] };
+    if (lim[c]) {
+      const [k, lo, hi, nm, un] = lim[c], nv = Math.max(lo, Math.min(hi, this.c[k] + parseInt(v, 10)));
+      if (nv === this.c[k]) return R(0, 'Это предельное значение', 22);
+      this.c[k] = nv; if (k === 'el') this.s.forEach(y => { if (y.g === 0) y.rm = nv * 60; });
+      return done(nm + ': ' + nv + un);
+    }
+    if (c === 'sh' && x) { const nv = Math.max(10, Math.min(1023, this.c.h2[n - 1] + parseInt(v, 10))); if (nv === this.c.h2[n - 1]) return R(0, 'Это предельное значение', 22); this.c.h2[n - 1] = nv; return done('Порог водорода ' + st + ': ' + nv); }
+    if (c === 'sf' && x) { const l = +v[0], f = +v[1]; this.c.fc[n - 1][l] = f; return done('Поплавки ' + st + ', уровень ' + LEVELS_G[l] + ': ' + ['работают оба', 'только основной', 'только предохранительный'][f]); }
+    if (!x) return R(0, 'Неверная команда', 22);
+    if (c === 'md') {
+      const m = v === 'A' ? 2 : v === 'S' ? 1 : 0;
+      if (running(x) && m === 0) return fail('Режим ' + st + ': ' + MODES[m], 21);
+      x.m = m; if (m === 0) { x.p = 0; x.tr = 0; x.wa = 0; }
+      return done('Режим ' + st + ': ' + MODES[m]);
+    }
+    if (c === 'go' || c === 'goc') {
+      const lbl = 'Пуск ' + st;
+      if (x.m === 0) return fail(lbl, 20);
+      if (x.p) { x.p = 0; x.r = 0; if (x.g === 11) x.tr = 1; return done(lbl); }
+      if (x.g === 12) return fail(lbl, 26);
+      if (x.g !== 0) return fail(lbl, 21);
+      if (x.lv >= 0 && c === 'go') return fail(lbl, R_NOT_EMPTY);
+      x.rm = this.c.el * 60; x.cy = 0; x.hm = 0; x.pz = 0; this.setStage(x, 1);
+      return done(c === 'goc' ? lbl + ' (жидкость в бочке)' : lbl);
+    }
+    if (c === 'st') { if (!running(x)) return fail('Стоп ' + st, 20); x.p = 1; x.r = 1; x.tr = 0; x.wa = 0; x.pz++; return done('Стоп ' + st); }
+    if (c === 'nx') { if (x.g === 7) this.setStage(x, 8); else if (x.g === 9) this.setStage(x, 10); else return fail('«Далее», станция ' + n, 20); return done('«Далее», станция ' + n); }
+    if (c === 'dr') { if (x.m === 0) return fail('Слив ' + st, 20); x.p = 0; x.r = 0; x.tr = 0; x.wa = 0; this.setStage(x, 13); return done('Слив ' + st); }
+    if (c === 'rs') { x.p = 0; x.r = 0; x.tr = 0; x.wa = 0; x.mp = 0; x.rm = this.c.el * 60; x.cy = -1; this.setStage(x, 0); return done('Сброс ' + st); }
+    if (['ms', 'mv', 'mw', 'mt', 'mp'].includes(c)) {
+      const names = { ms: 'Кран соли ', mv: 'Кран слива ', mw: 'Клапан воды ', mt: 'Трансформатор ', mp: 'Насос соли вручную' };
+      const on = v === '1';
+      const lbl = c === 'mp' ? names.mp + ': ' + (on ? 'включить' : 'выключить') : names[c] + st + ': ' + (c === 'ms' || c === 'mv' ? (on ? 'открыть' : 'закрыть') : (on ? 'включить' : 'выключить'));
+      if (x.m !== 0) return fail(lbl, 20);
+      if (c === 'ms') { x.goalS = on ? 1 : 2; x.sp = 0; x.mvS = 1.4; }
+      if (c === 'mv') { x.goalD = on ? 1 : 2; x.dp = 0; x.mvD = 1.4; }
+      if (c === 'mw') { x.wa = on ? 1 : 0; x.t = 0; }
+      if (c === 'mt') { if (on && x.lv < 1) return fail(lbl, 11); x.tr = on ? 1 : 0; }
+      if (c === 'mp') { if (on && x.sp !== 1) return fail(lbl, 25); x.mp = on ? 1 : 0; x.t = 0; }
+      return done(lbl);
+    }
+    return R(0, 'Неверная команда', 22);
+  }
+}
+
+// ============================================================================
+//  Интерфейс
+// ============================================================================
+const UI = { S: null, role: 0, name: '', uid: 0, st: 0, view: 'st', at: 0, logPage: 0, logLines: [], users: null, flSt: 0, ready: false };
+let link = null;
+$('#logo').innerHTML = I.logo;
+$('.sp-logo .lg').innerHTML = I.logo;
+const TABI = { st: I.tank, gen: I.grid, log: I.list, set: I.gear };
+$$('#tabs button').forEach(b => { b.querySelector('.ti').innerHTML = TABI[b.dataset.v]; });
+
+// ---- бочка -------------------------------------------------------------------
+const LV_Y = [.08, .36, .60, .86], LV_FILL = [.13, .41, .65, .91];
+function wavePath(amp, phase) {
+  let d = 'M24 ' + (amp * Math.sin(phase)).toFixed(2);
+  for (let x = 2; x <= 148; x += 2) d += ' L' + (24 + x) + ' ' + (amp * Math.sin(phase + x / 72 * 2 * Math.PI)).toFixed(2);
+  return d + ' L172 220 L24 220 Z';
+}
+const W1 = wavePath(2.6, 0), W2 = wavePath(3.4, 2.1);
+function tankSVG() {
+  let leds = '', ticks = '';
+  for (let l = 0; l < 4; l++) {
+    const y = (158 - 136 * LV_Y[l]).toFixed(1);
+    leds += `<circle class="led m${l}" cx="9" cy="${y}" r="3"/><circle class="led f${l}" cx="17" cy="${y}" r="3"/>`;
+    ticks += `<line class="tick" x1="96" y1="${y}" x2="101" y2="${y}"/><text class="lvl-t t${l}" x="104" y="${(+y + 2.7).toFixed(1)}">${'0ТСВ'[l]}</text>`;
+  }
+  let bub = '';
+  const bx = [31, 39, 46, 53, 60, 67, 74, 81, 88, 35, 57, 78], bd = [0, 1.1, .5, 1.8, .2, 1.4, .8, 2.1, .4, 1.6, 2.4, 1.2];
+  bx.forEach((x, i) => { bub += `<circle cx="${x}" cy="154" r="${(1.1 + (i % 4) * .45).toFixed(2)}" style="animation-delay:${bd[i]}s;animation-duration:${(2.1 + (i % 5) * .35).toFixed(2)}s"/>`; });
+  return `<svg class="tank" viewBox="0 0 122 180">
+    <path class="pipe" d="M2 8H44V24"/><path class="pipe" d="M120 8H76V24"/>
+    <path class="stream s-salt" d="M44 24V156"/><path class="stream s-water" d="M76 24V156"/>
+    <rect class="t-body" x="24" y="22" width="72" height="136" rx="16"/>
+    <g clip-path="url(#tclip)">
+      <g class="liq" style="transform:translateY(156px)">
+        <g class="wave w2"><path d="${W2}"/></g>
+        <g class="wave"><path class="w1" d="${W1}"/><path class="w1b" d="${W1}"/></g>
+      </g>
+      <g class="bub">${bub}</g>
+      <rect class="elec" x="49" y="10" width="5" height="112" rx="2.5"/><rect class="elec" x="66" y="10" width="5" height="112" rx="2.5"/>
+      <path class="arc" d="M54 70l3 2-2 3 4 2-1 3 3 1"/><path class="arc a2" d="M54 98l4-1-1 3 3 1-2 3 3 1"/>
+    </g>
+    <rect class="t-glass" x="24" y="22" width="72" height="136" rx="16"/>
+    ${ticks}${leds}
+    <path class="pipe" d="M60 158V170H120"/><path class="stream s-out" d="M60 160V170H118"/>
+    <circle class="vlv vs" cx="22" cy="8" r="4.2"/><circle class="vlv vw" cx="100" cy="8" r="4.2"/><circle class="vlv vd" cx="92" cy="170" r="4.2"/>
+  </svg>`;
+}
+
+// ---- станция -----------------------------------------------------------------
+function devHTML(k, icon, name, extraCls, ctl) {
+  return `<div class="dev" data-k="${k}"><div class="dtop"><i class="dic ${extraCls || ''}">${icon}</i>${ctl && ctl.sw ? ctl.sw : ''}</div><b>${name}</b><span class="dv">—</span>${ctl && ctl.row ? '<div class="dctl">' + ctl.row + '</div>' : ''}</div>`;
+}
+function stationHTML(i) {
+  const steps = ['Соль', 'Вода', 'Электролиз', 'Слив'].map((t, k) => (k ? '<div class="sbar"><b></b></div>' : '') +
+    `<div class="step"><i>${[I.salt, I.drop, I.bolt, I.drain][k]}</i><span>${t}</span></div>`).join('');
+  const sw = a => `<button class="sw" data-sw="${a}"><i></i></button>`;
+  const two = (a, t1, t0) => `<button class="mini" data-act="${a}:1">${t1}</button><button class="mini" data-act="${a}:0">${t0}</button>`;
+  return `<div class="pane" data-i="${i}">
+    <div class="card hero in">
+      <div class="hero-head"><div class="stage"><i class="dot sdot"></i><span class="stage-t">—</span></div><span class="chip mchip">—</span></div>
+      <div class="hero-body">${tankSVG()}
+        <div class="ringbox">
+          <svg class="ring c0" viewBox="0 0 120 120"><circle class="r-trk" cx="60" cy="60" r="50"/>
+            <circle class="r-bar" cx="60" cy="60" r="50" stroke="url(#gRing)" style="stroke-dasharray:314.16 314.16;stroke-dashoffset:314.16"/>
+            <g class="r-head"><circle cx="60" cy="10" r="5.2"/></g></svg>
+          <div class="ring-c"><span class="r-top">—</span><b class="r-main num">—</b><span class="r-sub">—</span></div>
+        </div>
+      </div>
+      <div class="steps">${steps}</div>
+      <div class="alerts"></div>
+    </div>
+    <div class="seg mode in" style="animation-delay:.07s"><i class="pill"></i><button data-m="A">Автомат</button><button data-m="S">Полуавтомат</button><button data-m="M">Ручной</button></div>
+    <div class="card h2c in" style="animation-delay:.14s">
+      <h3>${I.wind}Водород<span class="chip h2st">—</span></h3>
+      <div class="gwrap"><svg class="gauge" viewBox="0 0 200 112">
+        <path class="g-trk" d="M18 100A82 82 0 0 1 182 100"/><path class="g-bar" d="M18 100A82 82 0 0 1 182 100" stroke="url(#gH2)"/>
+        <g class="g-thr"><line x1="100" y1="6" x2="100" y2="27"/></g>
+      </svg><div class="g-val"><b class="num h2v">0</b><span class="h2t">—</span></div></div>
+      <div class="h2foot"><span class="mx">—</span>
+        <div class="steppr adm"><button data-act="sh:#:-50">−50</button><button data-act="sh:#:-10">−10</button><span>порог</span><button data-act="sh:#:10">+10</button><button data-act="sh:#:50">+50</button></div>
+      </div>
+    </div>
+    <div class="devs in" style="animation-delay:.21s">
+      ${devHTML('tr', I.bolt, 'Трансформатор', 'zap', { sw: sw('mt') })}
+      ${devHTML('wa', I.drop, 'Клапан воды', '', { sw: sw('mw') })}
+      ${devHTML('sv', I.valve, 'Кран соли', '', { row: two('ms', 'Открыть', 'Закрыть') })}
+      ${devHTML('dv', I.valve, 'Кран слива', '', { row: two('mv', 'Открыть', 'Закрыть') })}
+      ${devHTML('pu', I.pump, 'Насос соли', 'spinme', { sw: sw('mp') })}
+      <div class="dev" data-k="fl"><div class="dtop"><i class="dic">${I.float}</i></div><b>Поплавки</b>
+        <div class="flts">${[3, 2, 1, 0].map(l => `<span>${LEVELS[l]}</span><span class="lp"><i class="m${l}"></i><i class="f${l}"></i></span>`).join('')}</div></div>
+    </div>
+  </div>`;
+}
+const track = $('#track');
+track.innerHTML = stationHTML(0) + stationHTML(1);
+const E = $$('.pane', track).map(p => {
+  const q = s => $(s, p);
+  const o = { p, hero: q('.hero'), sdot: q('.sdot'), stageT: q('.stage-t'), mchip: q('.mchip'), tank: q('.tank'), liq: q('.liq'),
+    sSalt: q('.s-salt'), sWater: q('.s-water'), sOut: q('.s-out'), vs: q('.vs'), vw: q('.vw'), vd: q('.vd'),
+    ring: q('.ring'), rbar: q('.r-bar'), rhead: q('.r-head'), rtop: q('.r-top'), rmain: q('.r-main'), rsub: q('.r-sub'),
+    steps: q('.steps'), step: $$('.step', p), sbar: $$('.sbar', p), alerts: q('.alerts'), mode: q('.mode'), mpill: q('.mode .pill'),
+    mbtn: $$('.mode button', p), h2st: q('.h2st'), gbar: q('.g-bar'), gthr: q('.g-thr'), h2v: q('.h2v'), h2t: q('.h2t'), mx: q('.mx'),
+    dev: {} };
+  $$('.dev', p).forEach(d => { o.dev[d.dataset.k] = { el: d, dv: $('.dv', d), sw: $('.sw', d), minis: $$('.mini', d) }; });
+  o.leds = [0, 1, 2, 3].map(l => [q('.led.m' + l), q('.led.f' + l), q('.lvl-t.t' + l)]);
+  o.fl = [0, 1, 2, 3].map(l => [$('.flts .m' + l, p), $('.flts .f' + l, p)]);
+  return o;
+});
+
+// ---- плавная смена чисел -------------------------------------------------------
+function tween(el, to, fmt, dur = 900) {
+  const from = el._v == null ? to : el._v;
+  el._v = to;
+  cancelAnimationFrame(el._raf);
+  if (from === to || document.hidden) { txt(el, fmt(to)); return; }
+  const t0 = performance.now();
+  const f = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    txt(el, fmt(from + (to - from) * e));
+    if (k < 1) el._raf = requestAnimationFrame(f);
+  };
+  el._raf = requestAnimationFrame(f);
+}
+
+// ---- остаток времени с учётом прошедшего после получения состояния ---------------
+function remainOf(x) {
+  if (x.g === 11 && !x.p && x.m !== 0) return Math.max(0, x.rm - (Date.now() - UI.at) / 1000);
+  return x.rm;
+}
+function etaText(x, rem) {
+  const S = UI.S;
+  let h, m, s;
+  const mt = S && /(\d\d):(\d\d):(\d\d)$/.exec(S.tm || '');
+  if (mt) { h = +mt[1]; m = +mt[2]; s = +mt[3] + (Date.now() - UI.at) / 1000; }
+  else { const d = new Date(); h = d.getHours(); m = d.getMinutes(); s = d.getSeconds(); }
+  const end = h * 3600 + m * 60 + s + rem;
+  return (end >= 86400 ? 'завтра в ' : 'в ') + pad(Math.floor(end / 3600) % 24) + ':' + pad(Math.floor(end / 60) % 60);
+}
+
+function renderStation(i) {
+  const S = UI.S, x = S.s[i], o = E[i], c = S.c;
+  const manual = x.m === 0, top = topLevel(x), fault = stFault(x);
+  const electro = x.tr && (x.g === 11 || manual);
+  // заголовок
+  let stage = manual && x.g === 0 ? 'Ручное управление' : STAGES[x.g] || '—';
+  if (x.p) stage = 'Пауза · ' + STAGES[x.g];
+  txt(o.stageT, stage);
+  setCls(o.sdot, 'dot sdot', fault ? 'bad' : x.p ? 'pause' : manual ? 'man' : x.g === 12 ? 'done' : x.g ? 'run' : '');
+  txt(o.mchip, MODES[x.m] || '—');
+  setCls(o.mchip, 'chip mchip', x.m === 2 ? 'c-cyan' : x.m === 1 ? 'c-violet' : 'c-amber');
+  cls(o.hero, 'live', running(x));
+  cls(o.p, 'manual', manual);
+  // бочка
+  const t = o.tank;
+  cls(t, 'electro', !!electro);
+  cls(t, 'brine', top === 2 && x.g <= 8);
+  cls(t, 't-empty', top < 0);
+  const f = top < 0 ? .015 : LV_FILL[top];
+  sty(o.liq, 'transform', 'translateY(' + (158 - 136 * f).toFixed(1) + 'px)');
+  const pumpHere = S.pu && (S.po === x.n || (manual && S.mp));
+  cls(o.sSalt, 'on', pumpHere && x.sp === 1);
+  cls(o.sWater, 'on', !!x.wa);
+  cls(o.sOut, 'on', x.dp === 1 && top >= 0);
+  const vc = p => p === 1 ? 'open' : p === 0 ? 'mid' : p === 3 ? 'err' : '';
+  setCls(o.vs, 'vlv vs', x.sf ? 'err' : vc(x.sp));
+  setCls(o.vw, 'vlv vw', x.wa ? 'open' : '');
+  setCls(o.vd, 'vlv vd', x.df ? 'err' : vc(x.dp));
+  const warnL = l => (x.fw >> l) & 1 || (l > 0 && (x.fw >> (3 + l)) & 1);
+  for (let l = 0; l < 4; l++) {
+    const m = (x.fr >> (l * 2)) & 1, fs = (x.fr >> (l * 2 + 1)) & 1, fc = (x.fc >> (l * 2)) & 3, w = warnL(l);
+    const a = fc === 2 ? 'dis' : w ? 'err' : m ? 'on' : '', b = fc === 1 ? 'dis' : w ? 'err' : fs ? 'on' : '';
+    setCls(o.leds[l][0], 'led m' + l, a); setCls(o.leds[l][1], 'led f' + l, b);
+    setCls(o.leds[l][2], 'lvl-t t' + l, lvBit(x, l) ? 'on' : '');
+    o.fl[l][0].className = 'm' + l + (a ? ' ' + a : ''); o.fl[l][1].className = 'f' + l + (b ? ' ' + b : '');
+  }
+  // кольцо
+  const total = c ? c.el * 60 : 0, rem = remainOf(x);
+  let top_ = '', main = '', sub = '', prog = 0, spin = false, tone = 0, sm = false, icon = '';
+  if (manual) { top_ = 'Режим'; main = 'Ручной'; sm = true; sub = electro ? 'трансформатор включён' : 'управление кнопками ниже'; tone = 2; prog = 0; }
+  else if (x.g === 11 || (x.g === 10 && x.p)) {
+    top_ = x.p ? 'Пауза' : 'Осталось'; main = hms(rem); prog = total ? Math.min(1, Math.max(0, (total - rem) / total)) : 0;
+    sub = x.p ? 'таймер стоит' : 'готово <b>' + etaText(x, rem) + '</b>'; tone = x.p ? 2 : 0;
+  } else if (x.g === 12) { top_ = 'Готово'; icon = I.check; sub = 'ждёт слива'; prog = 1; tone = 1; }
+  else if (x.g === 0) { top_ = 'Таймер'; main = total ? hms(total) : '—'; sub = x.p ? 'пауза' : 'ожидание пуска'; prog = 0; }
+  else if (x.g === 7 || x.g === 9) { top_ = 'Ожидание'; main = 'Далее'; sm = true; sub = x.g === 7 ? 'перед набором воды' : 'перед электролизом'; tone = 2; prog = x.g === 7 ? .35 : .6; }
+  else {
+    const grp = x.g === 1 ? 'Подготовка' : x.g <= 6 ? 'Соль' : x.g <= 8 ? 'Вода' : x.g === 10 ? 'Электролиз' : 'Слив';
+    top_ = x.p ? 'Пауза' : grp; main = STAGES[x.g]; sm = true; sub = x.p ? (REASONS[x.r] || '') : x.g === 10 ? 'прогрев, вентиляция' : 'выполняется'; spin = !x.p; tone = x.p ? 2 : 0;
+  }
+  if (x.p && x.g !== 11) sub = REASONS[x.r] || 'пауза';
+  txt(o.rtop, top_);
+  if (icon) htm(o.rmain, icon); else txt(o.rmain, main);
+  cls(o.rmain, 'sm', sm);
+  htm(o.rsub, sub);
+  cls(o.ring, 'spin', spin);
+  setCls(o.ring, 'ring c' + tone, spin ? 'spin' : '');
+  att(o.rbar, 'stroke', tone === 1 ? 'url(#gRingOk)' : tone === 2 ? 'url(#gRingW)' : 'url(#gRing)');
+  sty(o.rbar, 'stroke-dasharray', spin ? '60 254.16' : '314.16 314.16');
+  sty(o.rbar, 'stroke-dashoffset', spin ? '0' : (314.16 * (1 - prog)).toFixed(2));
+  sty(o.rhead, 'transform', 'rotate(' + (prog * 360).toFixed(1) + 'deg)');
+  sty(o.rhead, 'opacity', prog > 0.005 && prog < 0.999 && !spin ? '1' : '0');
+  // этапы
+  const cur = x.g === 0 ? -1 : x.g <= 6 ? 0 : x.g <= 8 ? 1 : x.g <= 11 ? 2 : 3;
+  const wait = x.g === 2 || x.g === 7 || x.g === 9 || x.g === 12;
+  cls(o.steps, 'dim', manual);
+  o.step.forEach((s, k) => setCls(s, 'step', manual || cur < 0 ? '' : k < cur ? 'done' : k > cur ? '' : x.p ? 'pause' : wait ? 'wait' : 'cur'));
+  o.sbar.forEach((b, k) => cls(b, 'on', !manual && cur > k));
+  // предупреждения
+  const al = [];
+  if (x.p) al.push(['warn', I.pause, 'Пауза: ' + (REASONS[x.r] || '')]);
+  if (!x.tc) al.push(['bad', I.alert, 'Авария трансформатора (токовое реле)']);
+  if (x.sf) al.push(['bad', I.alert, 'Кран соли: ' + (x.sf === 1 ? 'не дошёл до положения' : 'замкнуты оба концевика')]);
+  if (x.df) al.push(['bad', I.alert, 'Кран слива: ' + (x.df === 1 ? 'не дошёл до положения' : 'замкнуты оба концевика')]);
+  if (x.hx) al.push(['bad', I.alert, 'Датчик водорода не отвечает']);
+  else if (x.hh) al.push(['bad', I.alert, 'Водород выше порога']);
+  if (x.fw) {
+    const w = [];
+    for (let l = 0; l < 4; l++) if ((x.fw >> l) & 1) w.push('уровень ' + LEVELS_G[l] + ': предохранительный замкнут, а основной нет');
+    for (let l = 0; l < 3; l++) if ((x.fw >> (4 + l)) & 1) w.push('уровень ' + LEVELS_G[l + 1] + ' есть, а уровня ' + LEVELS_G[l] + ' нет');
+    al.push(['warn', I.alert, 'Неисправность поплавков: ' + w.join('; ')]);
+  }
+  const dis = [];
+  for (let l = 0; l < 4; l++) { const fc = (x.fc >> (l * 2)) & 3; if (fc) dis.push(LEVELS_G[l] + (fc === 1 ? ' (отключён предохранительный)' : ' (отключён основной)')); }
+  if (dis.length) al.push(['warn', I.info, 'Работа с отключённым поплавком: уровень ' + dis.join(', ')]);
+  if (manual) al.push(['info', I.hand, 'Ручной режим: поплавки не останавливают набор. Трансформатор и насос выключают защиты.']);
+  htm(o.alerts, al.map(a => `<div class="al ${a[0]}">${a[1]}<span>${esc(a[2])}</span></div>`).join(''));
+  // режим
+  const mi = 2 - x.m;
+  o.mbtn.forEach((b, k) => cls(b, 'on', k === mi));
+  sty(o.mpill, 'width', 'calc((100% - 8px) / 3)');
+  sty(o.mpill, 'transform', 'translateX(' + (mi * 100) + '%)');
+  setCls(o.mpill, 'pill', 'm' + x.m);
+  // водород
+  const thr = x.ht || 1, max = Math.max(100, thr * 1.5), fr = Math.min(1, x.h / max);
+  sty(o.gbar, 'stroke-dashoffset', (257.6 * (1 - fr)).toFixed(1));
+  sty(o.gthr, 'transform', 'rotate(' + ((thr / max - .5) * 180).toFixed(1) + 'deg)');
+  tween(o.h2v, x.h, v => Math.round(v));
+  txt(o.h2t, 'порог ' + thr);
+  const hs = x.hx ? ['Датчик не отвечает', 'c-red'] : x.hh || x.h >= thr ? ['Выше порога', 'c-red'] : x.h * 4 >= thr * 3 ? ['Близко к порогу', 'c-amber'] : !S.wd ? ['Прогрев', 'c-amber'] : ['В норме', 'c-green'];
+  txt(o.h2st, hs[0]); setCls(o.h2st, 'chip h2st', hs[1]);
+  txt(o.mx, x.hm ? 'Максимум за цикл: ' + x.hm : x.cy >= 0 ? 'Цикл идёт ' + durs(x.cy) : 'Предел датчика MQ-8');
+  // устройства
+  const D = o.dev;
+  const devSet = (d, state, val) => { setCls(d.el, 'dev', state); txt(d.dv, val); };
+  devSet(D.tr, !x.tc ? 'bad' : x.tr ? 'on' : '', !x.tc ? 'Авария токового реле' : x.tr ? 'Включён · ток в норме' : 'Выключен');
+  if (D.tr.sw) cls(D.tr.sw, 'on', !!x.tr);
+  devSet(D.wa, x.wa ? 'on' : '', x.wa ? 'Набирается вода' : 'Закрыт');
+  if (D.wa.sw) cls(D.wa.sw, 'on', !!x.wa);
+  devSet(D.sv, x.sf ? 'bad' : x.sp === 1 ? 'on' : x.sp === 0 ? 'mid' : '', x.sf ? (x.sf === 1 ? 'Не дошёл до положения' : 'Оба концевика замкнуты') : posText(x.sp));
+  D.sv.minis.forEach((b, k) => cls(b, 'sel', (k === 0 && x.sp === 1) || (k === 1 && x.sp === 2)));
+  devSet(D.dv, x.df ? 'bad' : x.dp === 1 ? 'on' : x.dp === 0 ? 'mid' : '', x.df ? (x.df === 1 ? 'Не дошёл до положения' : 'Оба концевика замкнуты') : posText(x.dp));
+  D.dv.minis.forEach((b, k) => cls(b, 'sel', (k === 0 && x.dp === 1) || (k === 1 && x.dp === 2)));
+  const pumpTxt = !S.pu ? 'Выключен' : S.po === x.n ? 'Качает соль сюда' : S.po ? 'Работает на станцию ' + S.po : 'Включён вручную';
+  devSet(D.pu, S.al & (1 << 5) ? 'bad' : S.pu && (S.po === x.n || !S.po) ? 'on' : '', S.al & (1 << 5) ? 'Авария токового реле' : pumpTxt);
+  if (D.pu.sw) cls(D.pu.sw, 'on', !!(S.mp && !S.po));
+  setCls(D.fl.el, 'dev', x.fw ? 'bad' : '');
+}
+
+// ---- статус сверху ----------------------------------------------------------------
+function renderTop() {
+  const S = UI.S, b = $('#banner');
+  let k, ic, t, d;
+  const alarms = [];
+  for (let r = 0; r < 16; r++) if (S.al & (1 << r)) alarms.push(REASONS[r]);
+  const faults = S.s.filter(stFault).map(x => 'станция ' + x.n);
+  if (document.body.classList.contains('stale')) {
+    k = 'warn'; ic = I.plug; t = 'Нет связи с установкой';
+    d = 'Данные на ' + new Date(UI.at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' · переподключаюсь…';
+  }
+  else if (!S.lk) { k = 'warn'; ic = I.plug; t = 'Нет связи с контроллером Mega'; d = 'Данные ниже могут быть устаревшими'; }
+  else if (alarms.length) { k = 'bad'; ic = I.alert; t = 'Авария'; d = cap(alarms.join('; ')); }
+  else if (S.cf) { k = 'bad'; ic = I.alert; t = 'Общий кран слива'; d = S.cf === 1 ? 'Не дошёл до положения' : 'Замкнуты оба концевика'; }
+  else if (S.s.some(x => x.hh && !x.hx)) {
+    k = 'bad'; ic = I.alert; t = 'Водород выше порога';
+    d = S.s.filter(x => x.hh && !x.hx).map(x => 'Станция ' + x.n + ': ' + x.h + ' при пороге ' + x.ht).join('; ');
+  }
+  else if (faults.length) { k = 'bad'; ic = I.alert; t = 'Неисправность'; d = cap(faults.join(', ')) + ': подробности ниже'; }
+  else if (S.s.some(x => x.fw)) { k = 'warn'; ic = I.alert; t = 'Неисправность поплавков'; d = 'Подробности на станции'; }
+  else if (S.s.some(held)) {                               // защита сработала: причина могла уйти, но станция ждёт кнопку
+    const w = S.s.filter(held);
+    k = 'warn'; ic = I.alert; t = w.length > 1 ? 'Станции ждут оператора' : 'Станция ' + w[0].n + ' ждёт оператора';
+    d = 'Причина паузы: ' + (REASONS[w[0].r] || 'сработала защита') + '. Проверьте и нажмите «Продолжить»';
+  }
+  else { k = 'ok'; ic = I.shield; t = 'Система в норме'; d = S.s.some(running) ? 'Сеть 380 В в норме · идёт работа' : 'Сеть 380 В в норме · защиты в порядке'; }
+  setCls(b, 'banner', k);
+  htm($('.bi', b), ic); txt($('b', b), t); txt($('.bt span', b), d);
+  const chips = [];
+  if (MODE === 'demo') chips.push('<span class="chip c-violet">' + I.info + 'Демонстрация, время ускорено</span>');
+  else if (S.dm) chips.push('<span class="chip c-violet">' + I.info + 'Демо-режим контроллера: реле не включаются</span>');
+  if (!S.wd) chips.push('<span class="chip c-amber">' + I.hour + 'Датчики водорода прогреваются</span>');
+  htm($('#chips'), chips.join(''));
+  document.body.classList.toggle('alarm', k === 'bad');
+  document.body.classList.toggle('running', S.s.some(running));
+  $$('#stsw button').forEach((bt, i) => {
+    const x = S.s[i];
+    setCls($('.dot', bt), 'dot', stFault(x) ? 'bad' : x.p ? 'pause' : x.m === 0 ? 'man' : x.g === 12 ? 'done' : running(x) ? 'run' : '');
+  });
+  const badge = $('#badge');
+  txt(badge, S.rq || ''); cls(badge, 'on', UI.role === 2 && S.rq > 0);
+}
+
+// ---- кнопки действий ------------------------------------------------------------
+function actionsFor(x) {
+  if (!x) return [];
+  const n = x.n;
+  if (x.m === 0) return [{ t: 'Сброс программы', a: 'rs:' + n, k: 'ghost', i: I.reset }];
+  const draining = x.g >= 13 && x.g <= 16;
+  if (x.p) return [{ t: 'Продолжить', a: 'go:' + n, k: 'primary', i: I.play }, { t: 'Слив', a: 'dr:' + n, k: 'ghost', i: I.drain, ic: 1 }, { t: 'Сброс', a: 'rs:' + n, k: 'ghost', i: I.reset, ic: 1 }];
+  if (x.g === 0) return [{ t: 'Пуск', a: 'go:' + n, k: 'primary', i: I.play }, { t: 'Слив', a: 'dr:' + n, k: 'ghost', i: I.drain }];
+  if (x.g === 12) return [{ t: 'Слив', a: 'dr:' + n, k: 'primary', i: I.drain }, { t: 'Сброс', a: 'rs:' + n, k: 'ghost', i: I.reset }];
+  if (draining) return [{ t: 'Стоп', a: 'st:' + n, k: 'warn', i: I.pause }];
+  const r = [];
+  if (x.g === 7 || x.g === 9) r.push({ t: 'Далее', a: 'nx:' + n, k: 'primary', i: I.next });
+  r.push({ t: 'Стоп', a: 'st:' + n, k: r.length ? 'ghost' : 'warn', i: I.pause }, { t: 'Слив', a: 'dr:' + n, k: 'ghost', i: I.drain, ic: r.length ? 1 : 0 });
+  return r;
+}
+function renderActions(force) {
+  const bar = $('#abar');
+  const show = UI.view === 'st' && UI.S && UI.role > 0;
+  cls(bar, 'hide', !show);
+  if (!UI.S) return;
+  const acts = actionsFor(UI.S.s[UI.st]);
+  const key = UI.st + '|' + acts.map(a => a.a + a.k + (a.ic || '')).join(',');
+  if (key === bar._key && !force) return;
+  if (bar.querySelector('.busy')) return;
+  bar._key = key;
+  bar.innerHTML = acts.map((a, k) => `<button class="btn ${a.k}${a.ic ? ' ic' : ''}" data-act="${a.a}" style="animation-delay:${k * 0.05}s">${a.i}${a.ic ? '' : '<span>' + a.t + '</span>'}</button>`).join('');
+}
+
+// ---- общее ----------------------------------------------------------------------------
+function buildGen() {
+  const v = $('#v-gen');
+  v.innerHTML = `<div class="vh"><div><h2>Общее</h2><p>Оборудование для обеих станций</p></div></div>
+  <div class="card in"><h3>${I.fan}Вентиляция и климат</h3>
+    <div class="rowl" id="g-ve"><i class="dic spinme">${I.fan}</i><div class="rt"><b>Вентиляция</b><span>—</span></div><button class="sw" data-sw="vn:0"><i></i></button></div>
+    <div class="rowl" id="g-ac"><i class="dic">${I.snow}</i><div class="rt"><b>Кондиционер</b><span>—</span></div><button class="sw" data-sw="ac:0"><i></i></button></div>
+    <p class="note">Работают сами вместе с трансформаторами. Переключатель включает их вручную.</p></div>
+  <div class="card in" style="animation-delay:.05s"><h3>${I.pump}Насос соли и общий слив</h3>
+    <div class="rowl" id="g-pu"><i class="dic spinme">${I.pump}</i><div class="rt"><b>Насос соли</b><span>—</span></div></div>
+    <div class="rowl" id="g-cd"><i class="dic">${I.valve}</i><div class="rt"><b>Общий кран слива</b><span>—</span></div></div>
+    <div class="vbtns"><button class="btn sm ghost" data-act="cd:0:1">Открыть</button><button class="btn sm ghost" data-act="cd:0:0">Закрыть</button></div></div>
+  <div class="card in" style="animation-delay:.1s"><h3>${I.bulb}Свет</h3><div class="lights">${[1, 2, 3, 4].map(i => `<button class="lamp" data-lamp="${i}">${I.bulb}<span>Свет ${i}</span></button>`).join('')}</div></div>
+  <div class="card in" style="animation-delay:.15s"><h3>${I.shield}Защиты</h3><div class="prot" id="g-prot"></div></div>
+  <div class="card in" style="animation-delay:.2s"><button class="btn danger" data-act="sa:0">${I.stop}<span>Стоп обеих станций</span></button>
+    ${MODE === 'demo' ? `<button class="btn ghost" data-act="test:0" style="margin-top:10px">${I.alert}<span>Тест аварии (демо)</span></button>` : ''}</div>
+  <div class="sysinfo" id="g-sys"></div>`;
+}
+function renderGen() {
+  const S = UI.S;
+  if (!S || !$('#g-ve')) return;
+  const row = (id, on, bad, t) => { const r = $(id); setCls(r, 'rowl', bad ? 'bad' : on ? 'on' : ''); txt($('.rt span', r), t); };
+  row('#g-ve', S.ve, S.al & (1 << 6), S.al & (1 << 6) ? 'Авария токового реле' : (S.ve ? 'Работает' : 'Выключена') + (S.mn ? ', включена вручную' : S.ve ? ', автоматически' : ''));
+  cls($('#g-ve .sw'), 'on', !!S.mn);
+  row('#g-ac', S.ac, S.al & (1 << 7), S.al & (1 << 7) ? 'Авария токового реле' : (S.ac ? 'Работает' : 'Выключен') + (S.ma ? ', включён вручную' : S.ac ? ', автоматически' : ''));
+  cls($('#g-ac .sw'), 'on', !!S.ma);
+  row('#g-pu', S.pu, S.al & (1 << 5), S.al & (1 << 5) ? 'Авария токового реле' : S.pu ? (S.po ? 'Качает соль на станцию ' + S.po : 'Включён вручную') : 'Выключен');
+  row('#g-cd', S.cd === 1, S.cf, S.cf ? (S.cf === 1 ? 'Не дошёл до положения' : 'Замкнуты оба концевика') : posText(S.cd));
+  $$('.lamp').forEach(l => cls(l, 'on', (S.li >> (l.dataset.lamp - 1)) & 1));
+  const pr = [['Сеть 380 В (РКФ)', 4], ['Аварийный стоп', 3], ['Реле насоса соли', 5], ['Реле вентиляции', 6], ['Реле кондиционера', 7]];
+  let h = pr.map(([t, r]) => `<div class="pr${S.al & (1 << r) ? ' bad' : ''}"><i></i>${t}</div>`).join('');
+  h += S.s.map(x => `<div class="pr${x.tc ? '' : ' bad'}"><i></i>Трансформатор ${x.n}</div>`).join('');
+  htm($('#g-prot'), h);
+  htm($('#g-sys'), 'Пульт ESP32 ' + esc(S.fw || '—') + ' · Mega ' + esc(S.mv || '—') + (S.tm ? '<br>Данные на ' + esc(S.tm) : ''));
+}
+
+// ---- журнал -------------------------------------------------------------------------
+function buildLog() {
+  $('#v-log').innerHTML = `<div class="vh"><div><h2>Журнал</h2><p>Все события и команды, новые сверху</p></div><button class="icb" id="logRef">${I.refresh}</button></div><div id="logList"></div>`;
+}
+function dayName(dd) {
+  const S = UI.S, today = S && S.tm ? S.tm.slice(0, 5) : '';
+  if (dd === today) return 'Сегодня';
+  if (today) {
+    const [d, m] = today.split('.').map(Number), y = new Date(new Date().getFullYear(), m - 1, d - 1);
+    if (pad(y.getDate()) + '.' + pad(y.getMonth() + 1) === dd) return 'Вчера';
+  }
+  return dd === '--.--' ? 'Без времени' : dd;
+}
+function renderLog() {
+  const box = $('#logList');
+  if (!box) return;
+  if (!UI.logLines.length) { box.innerHTML = `<div class="empty">${UI.logLoading ? 'Загрузка…' : 'Записей нет'}</div>`; return; }
+  let h = '', day = null, k = 0;
+  for (const line of UI.logLines) {
+    const m = /^(\S{5}) (\S{2}:\S{2}):\S{2}\s+(.*)$/.exec(line) || [null, '--.--', '--:--', line];
+    if (m[1] !== day) { day = m[1]; h += `<div class="lday">${esc(dayName(day))}</div>`; }
+    let t = m[3], demo = false;
+    if (t.startsWith('[ДЕМО] ')) { demo = true; t = t.slice(7); }
+    const kind = /🚨|АВАРИЯ|авария|не отвечает|не дошёл|отказ:/.test(t) ? 'bad' : /✅|выполнено|завершён|запущен|на связи/.test(t) ? 'ok' : /⚠️|не выполнено|пауза|Пауза|Запрос/.test(t) ? 'warn' : '';
+    h += `<div class="lrow ${kind}" style="animation-delay:${Math.min(k++, 12) * 0.025}s"><time>${esc(m[2])}</time><p>${demo ? '<em>ДЕМО</em>' : ''}${esc(t)}</p></div>`;
+  }
+  if (UI.logMore) h += `<button class="btn ghost sm more" id="logMore"><span>Показать раньше</span></button>`;
+  box.innerHTML = h;
+}
+async function loadLog(more) {
+  if (UI.logLoading) return;
+  UI.logLoading = true;
+  const ref = $('#logRef'); if (ref) ref.classList.add('busy');
+  const page = more ? UI.logPage + 1 : 0;
+  if (!more && !UI.logLines.length) renderLog();
+  const r = await api('jr:' + page);
+  UI.logLoading = false; if (ref) ref.classList.remove('busy');
+  if (r && r.t === 'j') {
+    UI.logPage = page;
+    UI.logLines = more ? UI.logLines.concat(r.l) : r.l;
+    UI.logMore = r.l.length >= 20;
+  } else if (r) toast('err', r.m || 'Журнал не загрузился');
+  renderLog();
+}
+
+// ---- настройки -------------------------------------------------------------------------
+const SETS = [['ts', 'tS', 'Набор соли, максимум', ' мин', [-5, 5]], ['tw', 'tW', 'Набор воды, максимум', ' мин', [-5, 5]],
+  ['td', 'tD', 'Слив, максимум', ' мин', [-5, 5]], ['tt', 'tT', 'Слив остатка после опустения', ' сек', [-10, 10]], ['va', 'tV', 'Вентиляция после остановки', ' мин', [-1, 1]]];
+function buildSet() {
+  const sb = (a, d) => `<button data-act="${a}:${d}">${d > 0 ? '+' + d : '−' + (-d)}</button>`;
+  $('#v-set').innerHTML = `<div class="vh"><div><h2>Настройки</h2><p>Меняет только администратор, всё пишется в журнал</p></div></div>
+  <div class="card in" id="s-none" style="display:none"><div class="al warn">${I.alert}<span>Нет данных настроек от контроллера Mega</span></div></div>
+  <div id="s-body">
+  <div class="card in"><h3>${I.timer}Таймер электролиза</h3><div class="bigval"><b class="num" id="s-el">—</b><span id="s-elm"></span></div>
+    <div class="steppr wide">${[-30, -10, 10, 30].map(d => sb('se:0', d)).join('')}</div></div>
+  <div class="card in" style="animation-delay:.05s"><h3>${I.wind}Пороги водорода</h3>
+    ${[1, 2].map(n => `<div class="setrow"><div class="rt"><b>Станция ${n}</b><span class="num" id="s-h${n}">—</span></div><div class="steppr">${[-50, -10, 10, 50].map(d => sb('sh:' + n, d)).join('')}</div></div>`).join('')}</div>
+  <div class="card in" style="animation-delay:.1s"><h3>${I.hour}Ограничения времени</h3>
+    ${SETS.map(([k, c, t, u, st]) => `<div class="setrow"><div class="rt"><b>${t}</b><span class="num" id="s-${k}">—</span></div><div class="steppr">${st.map(d => sb(c + ':0', d)).join('')}</div></div>`).join('')}</div>
+  <div class="card in" style="animation-delay:.15s"><h3>${I.float}Поплавки</h3>
+    <div class="seg sm fl-st" id="s-flst"><i class="pill"></i><button class="on" data-i="0">Станция 1</button><button data-i="1">Станция 2</button></div>
+    <div id="s-fl">${[3, 2, 1, 0].map(l => `<div class="flrow" data-l="${l}"><div class="fh">${LEVELS[l]}<span class="lp"><i></i><i></i></span></div>
+      <div class="seg sm"><i class="pill"></i><button data-f="0">Оба</button><button data-f="1">Только осн.</button><button data-f="2">Только пред.</button></div></div>`).join('')}</div>
+    <p class="note">Если поплавок неисправен, оставьте работающий. Пока поплавок отключён, на станции висит предупреждение.</p></div>
+  </div>
+  <div class="card in" style="animation-delay:.2s"><h3>${I.users}Сотрудники<button class="icb" id="usRef" style="margin-left:auto;width:34px;height:34px">${I.refresh}</button></h3>
+    <div id="s-req"></div><div id="s-us"><div class="empty">Загрузка…</div></div>
+    <div class="addu"><input id="s-addid" inputmode="numeric" placeholder="Telegram ID сотрудника" maxlength="16"><button class="btn sm primary" id="s-add" style="flex:0 0 auto;padding:0 16px"><span>Добавить</span></button></div>
+    <p class="note">Сотрудник может сам написать боту /start, тогда запрос появится здесь. Оператор управляет станциями, администратор ещё меняет настройки и сотрудников.</p></div>
+  <p class="sysinfo">Wi-Fi и токен бота меняются на самой ESP32: зажмите кнопку BOOT на 3 секунды.</p>`;
+}
+function segPill(seg, idx, n) { const p = $('.pill', seg); sty(p, 'width', 'calc((100% - ' + (seg.classList.contains('sm') ? 6 : 8) + 'px) / ' + n + ')'); sty(p, 'transform', 'translateX(' + idx * 100 + '%)'); $$(':scope>button', seg).forEach((b, k) => cls(b, 'on', k === idx)); }
+function renderSet() {
+  const S = UI.S;
+  if (!S || !$('#s-body')) return;
+  const c = S.c;
+  $('#s-none').style.display = c ? 'none' : '';
+  $('#s-body').style.display = c ? '' : 'none';
+  if (!c) return;
+  txt($('#s-el'), durm(c.el)); txt($('#s-elm'), c.el + ' мин');
+  txt($('#s-h1'), c.h2[0]); txt($('#s-h2'), c.h2[1]);
+  SETS.forEach(([k, , , u]) => txt($('#s-' + k), c[k] + u));
+  segPill($('#s-flst'), UI.flSt, 2);
+  const x = S.s[UI.flSt];
+  $$('#s-fl .flrow').forEach(r => {
+    const l = +r.dataset.l, f = c.fc[UI.flSt][l];
+    segPill($('.seg', r), f, 3);
+    const m = (x.fr >> (l * 2)) & 1, fs = (x.fr >> (l * 2 + 1)) & 1, lp = $$('.lp i', r);
+    lp[0].className = f === 2 ? 'dis' : m ? 'on' : ''; lp[1].className = f === 1 ? 'dis' : fs ? 'on' : '';
+  });
+}
+const AVC = ['#67e8f9', '#a78bfa', '#34d399', '#fbbf24', '#f472b6', '#60a5fa'];
+function renderUsers() {
+  const U = UI.users;
+  if (!U) return;
+  const av = (id, nm) => `<i class="ava" style="background:${AVC[Math.abs(id) % AVC.length]}">${esc((nm || '?').trim()[0] || '?').toUpperCase()}</i>`;
+  htm($('#s-req'), U.q.map(([id, nm]) => `<div class="urow">${av(id, nm)}<div class="rt"><b>${esc(nm)}</b><span>Просит доступ · ID ${id}</span></div>
+    <div class="ua"><button class="no" data-act="un:${id}" title="Отклонить">${I.x}</button></div>
+    <div class="ua2"><button data-act="ua:${id}:1">Оператор</button><button data-act="ua:${id}:2">Администратор</button></div></div>`).join(''));
+  htm($('#s-us'), U.l.length ? U.l.map(([id, role, nm]) => `<div class="urow">${av(id, nm)}<div class="rt"><b>${esc(nm)}${id === UI.uid ? ' (вы)' : ''}</b><span>ID ${id}</span></div>
+    <div class="ua"><button class="role r${role}" data-role="${id}:${role === 2 ? 1 : 2}" data-name="${esc(nm)}">${role === 2 ? 'Админ' : 'Оператор'}</button><button class="no" data-act="ux:${id}" data-name="${esc(nm)}">${I.x}</button></div></div>`).join('') : '<div class="empty">Сотрудников нет</div>');
+}
+async function loadUsers() {
+  const b = $('#usRef'); if (b) b.classList.add('busy');
+  const r = await api('us');
+  if (b) b.classList.remove('busy');
+  if (r && r.t === 'u') { UI.users = r; renderUsers(); }
+}
+
+// ---- общее обновление ---------------------------------------------------------------------
+function render() {
+  if (!UI.S) return;
+  renderTop();
+  for (let i = 0; i < 2; i++) renderStation(i);
+  renderActions();
+  renderGen();
+  renderSet();
+}
+setInterval(() => {                         // таймер идёт плавно между сообщениями установки
+  if (!UI.S || document.hidden) return;
+  UI.S.s.forEach((x, i) => {
+    if (x.g !== 11 || x.p || x.m === 0) return;
+    const o = E[i], rem = remainOf(x), total = UI.S.c ? UI.S.c.el * 60 : 0;
+    txt(o.rmain, hms(rem));
+    htm(o.rsub, 'готово <b>' + etaText(x, rem) + '</b>');
+    if (total) {
+      const prog = Math.min(1, Math.max(0, (total - rem) / total));
+      sty(o.rbar, 'stroke-dashoffset', (314.16 * (1 - prog)).toFixed(2));
+      sty(o.rhead, 'transform', 'rotate(' + (prog * 360).toFixed(1) + 'deg)');
+    }
+  });
+}, 1000);
+
+// ---- вкладки, станции, свайп -------------------------------------------------------------
+const VIEWS = ['st', 'gen', 'log', 'set'];
+function tabInd() {
+  const btns = $$('#tabs button').filter(b => !b.classList.contains('hid'));
+  const i = btns.findIndex(b => b.dataset.v === UI.view), ind = $('#tabs .ind');
+  const w = 100 / btns.length;
+  sty(ind, 'width', 'calc(' + w + '% - 40px)');
+  sty(ind, 'transform', 'translateX(calc(' + (i * 100) + '% + ' + (i * 40 + 28) + 'px))');
+}
+function go(v) {
+  if (v === UI.view) { const el = $('#v-' + v); el.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  const a = VIEWS.indexOf(UI.view), b = VIEWS.indexOf(v);
+  const from = $('#v-' + UI.view), to = $('#v-' + v);
+  from.classList.remove('on'); cls(from, 'back', b > a);
+  to.classList.remove('back'); cls(to, 'back', b < a);
+  void to.offsetWidth;
+  to.classList.remove('back'); to.classList.add('on');
+  UI.view = v;
+  $$('#tabs button').forEach(t => cls(t, 'on', t.dataset.v === v));
+  tabInd();
+  renderActions(true);
+  hap.sel();
+  if (v === 'log') loadLog(false);
+  if (v === 'set') { renderSet(); loadUsers(); }
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
+function station(i, animate = true) {
+  UI.st = i;
+  segPill($('#stsw'), i, 2);
+  track.classList.toggle('drag', !animate);
+  sty(track, 'transform', 'translateX(calc(' + (-i * 100) + '% - ' + (i * 32) + 'px))');
+  E.forEach((o, k) => cls(o.p, 'off', k !== i));
+  renderActions();
+}
+$('#stsw').addEventListener('click', e => { const b = e.target.closest('button'); if (b && +b.dataset.i !== UI.st) { hap.sel(); station(+b.dataset.i); } });
+(() => {
+  const pager = $('.pager');
+  let x0 = 0, y0 = 0, dx = 0, mode = 0, w = 1;
+  pager.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; mode = 0; w = pager.clientWidth; }, { passive: true });
+  pager.addEventListener('touchmove', e => {
+    const t = e.touches[0], ddx = t.clientX - x0, ddy = t.clientY - y0;
+    if (!mode) { if (Math.abs(ddx) > 10 && Math.abs(ddx) > Math.abs(ddy) * 1.3) mode = 1; else if (Math.abs(ddy) > 10) mode = 2; }
+    if (mode !== 1) return;
+    e.preventDefault();
+    dx = ddx;
+    if ((UI.st === 0 && dx > 0) || (UI.st === 1 && dx < 0)) dx *= 0.3;
+    track.classList.add('drag');
+    sty(track, 'transform', 'translateX(calc(' + (-UI.st * 100) + '% - ' + (UI.st * 32) + 'px + ' + dx + 'px))');
+  }, { passive: false });
+  pager.addEventListener('touchend', () => {
+    if (mode !== 1) return;
+    track.classList.remove('drag');
+    const next = dx < -w * 0.18 && UI.st === 0 ? 1 : dx > w * 0.18 && UI.st === 1 ? 0 : UI.st;
+    if (next !== UI.st) hap.sel();
+    station(next);
+  });
+})();
+
+// ---- кнопки: нажатие, подтверждение, результат ---------------------------------------------
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.btn,.lamp');
+  if (!b) return;
+  const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2, sp = document.createElement('span');
+  sp.className = 'rip'; sp.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+  b.appendChild(sp); setTimeout(() => sp.remove(), 650);
+});
+let sheetRes = null;
+function sheet(o) {
+  const w = $('#sheet'), s = $('.sheet', w);
+  $('.sh-ico', s).className = 'sh-ico ' + (o.k || '');
+  $('.sh-ico', s).innerHTML = o.i || I.info;
+  $('b', s).textContent = o.t; $('p', s).textContent = o.d || '';
+  const yes = $('[data-r="1"]', s);
+  yes.className = 'btn ' + (o.k === 'danger' ? 'danger' : o.k === 'warn' ? 'warn' : 'primary');
+  yes.innerHTML = '<span>' + esc(o.b || 'Да') + '</span>';
+  w.classList.add('on'); hap.warn();
+  if (tgv('6.1')) try { TG.BackButton.show(); } catch (e) {}
+  return new Promise(res => { sheetRes = res; });
+}
+function sheetClose(v) {
+  $('#sheet').classList.remove('on');
+  if (tgv('6.1')) try { TG.BackButton.hide(); } catch (e) {}
+  if (sheetRes) { const r = sheetRes; sheetRes = null; r(v); }
+}
+$('#sheet').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) sheetClose(b.dataset.r === '1'); else if (e.target.classList.contains('sheet-bg')) sheetClose(false); });
+if (tgv('6.1')) try { TG.onEvent('backButtonClicked', () => sheetClose(false)); } catch (e) {}
+
+function toast(kind, text) {
+  const box = $('#toasts'), t = document.createElement('div');
+  t.className = 'toast ' + kind;
+  t.innerHTML = `<i>${kind === 'ok' ? I.check : kind === 'err' ? I.x : I.info}</i><span>${esc(text)}</span>`;
+  box.appendChild(t);
+  while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 420); }, kind === 'err' ? 4200 : 2800);
+}
+function confirmFor(a) {
+  const p = a.split(':'), c = p[0], n = p[1];
+  if (c === 'dr') return { t: 'Слив станции ' + n + '?', d: 'Трансформатор выключится, кран слива откроется.', b: 'Слить', k: 'warn', i: I.drain };
+  if (c === 'rs') return { t: 'Сброс станции ' + n + '?', d: 'Программа станции начнётся заново, таймер сбросится.', b: 'Сбросить', k: 'warn', i: I.reset };
+  if (c === 'mt' && p[2] === '1') return { t: 'Включить трансформатор?', d: 'Трансформатор под напряжением 380 В. Убедитесь, что бочка заполнена и людей рядом нет.', b: 'Включить', k: 'danger', i: I.bolt };
+  if (c === 'cd' && p[2] === '1') return { t: 'Открыть общий кран слива?', d: 'Жидкость из общей линии уйдёт в слив.', b: 'Открыть', k: 'warn', i: I.drain };
+  if (c === 'ux') return { t: 'Удалить сотрудника?', d: 'Он потеряет доступ к пульту.', b: 'Удалить', k: 'danger', i: I.users };
+  return null;
+}
+async function api(a) {
+  if (MODE === 'demo') return sim.act(a);
+  if (!link) return { ok: 0, m: 'Нет связи' };
+  return link.act(a);
+}
+async function run(a, el, opt = {}) {
+  if (UI.role <= 0) return;
+  const cf = opt.noConfirm ? null : confirmFor(a);
+  if (cf) { if (el && el.dataset.name) cf.d = el.dataset.name + ' потеряет доступ к пульту.'; if (!await sheet(cf)) return; }
+  hap.tap();
+  const busyCls = el ? (el.classList.contains('btn') ? 'busy' : 'busy') : '';
+  if (el) el.classList.add(busyCls);
+  const seg = el && el.closest('.seg'); if (seg) seg.classList.add('wait');
+  const r = await api(a);
+  if (el) el.classList.remove(busyCls);
+  if (seg) seg.classList.remove('wait');
+  const code = a.split(':')[0];
+  if (r.ok) {
+    hap.ok();
+    if (el && el.classList.contains('btn')) { el.classList.add('okay'); setTimeout(() => { el.classList.remove('okay'); renderActions(true); }, 1100); }
+    if (!opt.quiet) toast('ok', r.m || 'Выполнено');
+    if (/^u[arnx]$/.test(code)) loadUsers();
+  } else if (r.rc === R_NOT_EMPTY && code === 'go') {
+    const n = a.split(':')[1];
+    if (await sheet({ t: 'В бочке осталась жидкость', d: 'Запустить цикл и оставить жидкость в бочке?', b: 'Запустить', k: 'primary', i: I.drop })) run('goc:' + n, el, { noConfirm: true });
+  } else {
+    hap.err();
+    if (el) { el.classList.remove('fail'); void el.offsetWidth; el.classList.add('fail'); setTimeout(() => el.classList.remove('fail'), 500); }
+    toast('err', r.m || 'Не выполнено');
+  }
+  renderActions(true);
+  return r;
+}
+document.addEventListener('click', e => {
+  const t = e.target;
+  const pane = t.closest('.pane'), n = pane ? +pane.dataset.i + 1 : 0;
+  let b = t.closest('[data-act]');
+  if (b && !b.classList.contains('busy')) { run(b.dataset.act.replace('#', n), b); return; }
+  b = t.closest('.sw');
+  if (b && !b.classList.contains('busy')) {
+    const on = !b.classList.contains('on'), base = b.dataset.sw;
+    run(base.includes(':') ? base + ':' + (on ? 1 : 0) : base + ':' + n + ':' + (on ? 1 : 0), b);
+    return;
+  }
+  b = t.closest('.lamp');
+  if (b && !b.classList.contains('busy')) { run('li:' + b.dataset.lamp + ':' + (b.classList.contains('on') ? 0 : 1), b, { quiet: true }); return; }
+  b = t.closest('.mode button');
+  if (b && pane) { const mi = 2 - UI.S.s[n - 1].m; if ($$('button', b.parentNode).indexOf(b) !== mi) { hap.sel(); run('md:' + n + ':' + b.dataset.m, b); } return; }
+  b = t.closest('#s-flst button');
+  if (b) { UI.flSt = +b.dataset.i; hap.sel(); renderSet(); return; }
+  b = t.closest('#s-fl .seg button');
+  if (b) { const l = b.closest('.flrow').dataset.l; if (!b.classList.contains('on')) run('sf:' + (UI.flSt + 1) + ':' + l + b.dataset.f, b); return; }
+  if (t.closest('#logRef')) { hap.tap(); loadLog(false); return; }
+  if (t.closest('#logMore')) { loadLog(true); return; }
+  if (t.closest('#usRef')) { hap.tap(); loadUsers(); return; }
+  b = t.closest('[data-role]');
+  if (b && !b.classList.contains('busy')) {
+    const [id, role] = b.dataset.role.split(':'), nm = b.dataset.name;
+    sheet({ t: role === '2' ? 'Сделать администратором?' : 'Сделать оператором?', d: nm + (role === '2' ? ' сможет менять настройки и сотрудников.' : ' сможет только управлять станциями.'), b: 'Да, изменить', k: 'primary', i: I.users })
+      .then(y => { if (y) run('ur:' + id + ':' + role, b, { noConfirm: true }); });
+    return;
+  }
+  if (t.closest('#s-add')) {
+    const id = $('#s-addid').value.replace(/\D/g, '');
+    if (id.length < 5) { toast('err', 'Введите Telegram ID цифрами'); hap.err(); return; }
+    run('ua:' + id + ':1', t.closest('#s-add')).then(r => { if (r && r.ok) $('#s-addid').value = ''; });
+  }
+});
+
+// ---- роли, приветствие, заставка -------------------------------------------------------------
+function applyRole() {
+  const admin = UI.role === 2;
+  cls($('#tabs [data-v="set"]'), 'hid', !admin);
+  $$('.adm').forEach(e => e.style.display = admin ? '' : 'none');
+  if (!admin && UI.view === 'set') go('st');
+  tabInd();
+  txt($('#sub'), (P.n ? P.n + ' · ' : '') + (UI.name || 'Пульт') + ' · ' + (admin ? 'администратор' : 'оператор'));
+}
+function splash(text, step) {
+  txt($('#spS'), text);
+  $$('.sp-steps i').forEach((i, k) => cls(i, 'on', k < step));
+}
+function splashScreen(icon, title, text, buttons, extra) {
+  document.body.classList.remove('ready');
+  const s = $('#splash'); s.classList.add('sp-x');
+  $('.sp-logo .lg', s).innerHTML = icon;
+  txt($('.sp-t', s), title);
+  $('#spS').innerHTML = esc(text) + (extra || '');
+  $('#spB').innerHTML = buttons || '';
+}
+function showReady() {
+  if (UI.ready) return;
+  UI.ready = true;
+  const s = $('#splash'); s.classList.remove('sp-x'); $('#spB').innerHTML = '';
+  document.body.classList.add('ready');
+  hap.ok();
+}
+const CB = {
+  phase(p) {
+    const net = $('#net');
+    const map = { mqtt: ['wait', 'Связь'], dev: ['wait', 'Установка'], ok: ['ok', 'Онлайн'], lost: ['bad', 'Нет связи'], noaccess: ['wait', 'Нет доступа'] };
+    const m = map[p] || ['wait', '…'];
+    setCls(net, 'net', m[0]); txt($('span', net), m[1]);
+    if (!UI.ready) {
+      if (p === 'mqtt') splash('Подключение к серверу связи…', 1);
+      if (p === 'dev') { splash('Связь с установкой…', 2); clearTimeout(UI.slowT); UI.slowT = setTimeout(() => { if (!UI.S && link && link.phase === 'dev') splash('Установка пока не отвечает. Проверьте, что ESP32 включена и подключена к интернету. Пульт продолжает попытки.', 2); }, 12000); }
+    }
+    document.body.classList.toggle('stale', p === 'lost');
+    if (p === 'lost' && UI.ready) toast('err', 'Связь с установкой потеряна, переподключаюсь');
+    if (p === 'ok' && UI.wasLost) toast('ok', 'Связь восстановлена');
+    UI.wasLost = p === 'lost';
+    if (UI.S && UI.ready) renderTop();
+  },
+  welcome(m) {
+    const prev = UI.role;
+    UI.role = m.r; UI.name = m.n || UI.name; UI.uid = m.u || UI.uid;
+    if (m.r <= 0) {
+      const req = UI.reqSent;
+      splashScreen(I.lock, 'Нет доступа к пульту', req ? 'Запрос отправлен администратору. Когда он откроет доступ, пульт включится сам.' : 'Попросите администратора открыть доступ или отправьте запрос.',
+        req ? '' : `<button class="btn primary" id="reqBtn"><span>Запросить доступ</span></button>`,
+        `<div class="sp-id" style="margin-top:10px">Ваш Telegram ID: <b>${esc(UI.uid || (TGUSER && TGUSER.id) || '—')}</b></div>`);
+      const b = $('#reqBtn');
+      if (b) b.onclick = async () => {
+        b.classList.add('busy'); const r = await (MODE === 'demo' ? sim.act('req') : link.act('req')); b.classList.remove('busy');
+        if (r.ok) { UI.reqSent = true; hap.ok(); CB.welcome(m); } else { hap.err(); toast('err', r.m || 'Не получилось'); }
+      };
+      return;
+    }
+    if (prev === 0 && UI.ready === false && $('#splash').classList.contains('sp-x')) { $('#splash').classList.remove('sp-x'); $('.sp-logo .lg').innerHTML = I.logo; txt($('.sp-t'), 'Электролиз'); $('#spB').innerHTML = ''; }
+    applyRole();
+    if (!UI.S) splash('Загрузка данных…', 3);
+    else showReady();
+    if (prev > 0 && prev !== m.r) toast('info', m.r === 2 ? 'Вам выдана роль администратора' : 'Ваша роль: оператор');
+  },
+  state(m) {
+    const rq0 = UI.S ? UI.S.rq : m.rq;
+    UI.S = m; UI.at = Date.now();
+    if (m.rq !== rq0 && UI.view === 'set') loadUsers();
+    render();
+    if (UI.role > 0) showReady();
+  },
+  fatal(title, text) {
+    splashScreen(I.alert, title, text, TG ? `<button class="btn ghost" id="closeBtn"><span>Закрыть</span></button>` : '');
+    const b = $('#closeBtn'); if (b) b.onclick = () => { try { TG.close(); } catch (e) {} };
+  },
+  toast(k, t) { toast(k, t); }
+};
+
+// ---- запуск -----------------------------------------------------------------------------------
+buildGen(); buildLog(); buildSet();
+station(0, false);
+segPill($('#s-flst'), 0, 2);
+tabInd();
+window.addEventListener('resize', tabInd);
+let sim = null;
+if (MODE === 'demo') {
+  const net = $('#net'); setCls(net, 'net', 'demo'); txt($('span', net), 'Демо');
+  splash('Запуск демонстрации…', 2);
+  sim = new Sim(Object.assign({}, CB, { phase() {} }));
+} else if (MODE === 'notg') {
+  splashScreen(I.info, 'Откройте пульт в Telegram', 'Пульт открывается кнопкой «Открыть пульт» в боте установки. Так он узнаёт, кто вы, и пускает только сотрудников.',
+    `<a class="btn ghost" href="?demo=1" style="text-decoration:none"><span>Посмотреть демонстрацию</span></a>`);
+} else if (!window.crypto || !crypto.subtle || !window.WebSocket) {
+  CB.fatal('Телефон не поддерживает пульт', 'Обновите Telegram и систему телефона, затем откройте пульт снова.');
+} else {
+  splash('Подготовка защищённой связи…', 0);
+  link = new Link(CB);
+  link.init().then(() => link.start()).catch(() => CB.fatal('Неверная ссылка пульта', 'Откройте пульт заново кнопкой в боте.'));
+}
+})();
+</script>
+</body>
+</html>
