@@ -425,6 +425,23 @@ main{transition:transform .55s var(--ease)}
 .top .ttl span.b{color:#fda4af}
 .view.pg .in{animation-duration:.6s}
 
+/* статистика и страница без интернета */
+.stt{width:100%;border-collapse:collapse;font-size:14px}
+.stt th{font-size:12px;font-weight:700;color:var(--muted);text-align:left;padding:0 6px 8px 0}
+.stt td{padding:10px 6px 10px 0;border-top:1px solid var(--line);vertical-align:top;width:33%}
+.stt td:first-child{color:#d6deef;font-weight:650}
+.stt b{display:block;font-size:15.5px;font-weight:750;font-variant-numeric:tabular-nums}
+.stt span{display:block;font-size:12.5px;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums}
+.stt .z b,.stt .z span{color:var(--dim);font-weight:600}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big2>div{border-radius:16px;padding:12px 14px;background:rgba(148,163,184,.07);border:1px solid var(--line);min-width:0}
+.big2 span{display:block;font-size:12.5px;color:var(--muted)}
+.big2 b{display:block;font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.2;font-variant-numeric:tabular-nums}
+.netv{font-size:19px;font-weight:800;color:#a5f3fc;word-break:break-all;user-select:all;-webkit-user-select:all}
+.netv.pin{font-size:34px;letter-spacing:7px;font-variant-numeric:tabular-nums}
+.netl{font-size:12.5px;color:var(--muted);margin:14px 0 2px}
+.netl:first-of-type{margin-top:0}
+
 /* алгоритм по пунктам */
 .alr{display:flex;gap:12px;padding:10px 0;font-size:14px;line-height:1.45;color:#d6deef}
 .alr+.alr{border-top:1px solid var(--line)}
@@ -586,6 +603,8 @@ main{transition:transform .55s var(--ease)}
     <section class="view pg" id="v-h2"></section>
     <section class="view pg" id="v-tim"></section>
     <section class="view pg" id="v-alg"></section>
+    <section class="view pg" id="v-sta"></section>
+    <section class="view pg" id="v-net"></section>
     <section class="view pg" id="v-log"></section>
     <section class="view pg" id="v-usr"></section>
   </main>
@@ -658,6 +677,9 @@ const I = {
   info: SV('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.3M12 7.9v.1"/>'),
   lock: SV('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>'),
   wind: SV('<path d="M3 8.5h10.5A2.5 2.5 0 1 0 11 6M3 12.5h15.5a2.5 2.5 0 1 1-2.5 2.5M3 16.5h8"/>'),
+  bell: SV('<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/>'),
+  chart: SV('<path d="M4 4v16h16"/><path d="M8.5 16v-4M13 16V7M17.5 16v-6" stroke-width="2.4"/>'),
+  wifi: SV('<path d="M3.5 9.5a12.5 12.5 0 0 1 17 0M6.5 13a8 8 0 0 1 11 0M9.5 16.3a3.7 3.7 0 0 1 5 0"/><circle cx="12" cy="19.3" r=".9" fill="currentColor"/>'),
   steps: SV('<circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><path d="M6 8.2v7.6M12 6h8M12 18h8M12 12h5"/>'),
   menu: SV('<path d="M4.5 7h15M4.5 12h15M4.5 17h15"/>'),
   back: SV('<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>'),
@@ -861,7 +883,7 @@ class Link {
     } else if (m.t === 'a') {
       const p = this.pend.get(m.n);
       if (p) { clearTimeout(p.t); p.t = setTimeout(() => this.done(m.n, { ok: 0, rc: -1, m: 'Контроллер не ответил' }), 25000); }
-    } else if (m.t === 'r' || m.t === 'j' || m.t === 'u') this.done(m.n, m);
+    } else if (m.t === 'r' || m.t === 'j' || m.t === 'u' || m.t === 'x') this.done(m.n, m);
   }
   tick() {
     if (this.dead) return;
@@ -894,6 +916,10 @@ class Sim {
     [['Пульт ESP32 запущен', 0], ['Бот на связи', 1], ['Администратор: Пуск станции 1, выполнено', 22], ['Станция 1: этап «Набор соли»', 22.1],
      ['Станция 1: этап «Набор воды»', 27.2], ['Станция 1: этап «Электролиз»', 31.2], ['Запрос доступа: Новый сотрудник (ID 7000000003)', 140]]
       .forEach(([t, m]) => this.log.push(this.stamp(t0 + m * 60e3) + '  ' + t));
+    this.rem = 10; this.pin = '482915';
+    const day = Date.now() - 864e5;                          // пример прошлых дней для статистики
+    this.days = [[2, 2], [2, 1], [1, 2], [2, 2], [0, 1], [2, 2], [2, 2], [1, 1], [2, 2]].map((c, i) => [this.stamp(day - i * 864e5).slice(0, 5), c[0], c[1], c[0] * (14400 + i * 9), c[1] * (14400 + i * 7)]);
+    this.today = [1, 1, 14400 + 240 * 60 * 0.62, 14400];
     this.last = this.now = Date.now();
     setInterval(() => this.step(), 250);
     setTimeout(() => cb.welcome({ t: 'w', r: 2, n: TGUSER ? (TGUSER.first_name + (TGUSER.last_name ? ' ' + TGUSER.last_name : '')) : 'Гость', u: TGUSER ? TGUSER.id : 0 }), 900);
@@ -935,6 +961,8 @@ class Sim {
     if (x.tr && x.h > x.hm) x.hm = Math.round(x.h);
     x.hh = x.h >= thr ? 1 : 0;
     if (x.cy >= 0) x.cy += dt;
+    if (x.tr) this.today[x.n + 1] += dt;
+    x.near = !x.hh && x.h >= thr * 0.8 ? 1 : x.near && !x.hh && x.h >= thr * 0.7 ? 1 : 0;
     // соль вручную: кран открылся, насос пошёл; по уровню насос встаёт, через секунду закрывается кран
     if (x.ms === 1 && x.vs >= 1) x.ms = 2;
     if ((x.ms === 1 || x.ms === 2) && (x.lv >= 3 || (!x.mf && x.lv >= 1))) { x.ms = 3; x.mt = 0; this.note('Станция ' + x.n + ': соль набрана, насос выключен'); this.cb.toast && this.cb.toast('ok', 'Станция ' + x.n + ': соль набрана'); }
@@ -953,7 +981,7 @@ class Sim {
       case 8: x.wa = 1; if (x.lv >= 3) { x.wa = 0; this.setStage(x, x.m === 1 ? 9 : 10); } break;
       case 10: if (x.t >= 3) { this.setStage(x, 11); x.tr = 1; } break;
       case 11: x.tr = 1; x.rm -= dt;
-        if (x.rm <= 0) { x.rm = 0; x.tr = 0; this.setStage(x, 12); this.note('Станция ' + x.n + ': электролиз завершён'); this.cb.toast && this.cb.toast('ok', 'Станция ' + x.n + ': электролиз завершён'); }
+        if (x.rm <= 0) { x.rm = 0; x.tr = 0; this.today[x.n - 1]++; this.setStage(x, 12); this.note('Станция ' + x.n + ': электролиз завершён'); this.cb.toast && this.cb.toast('ok', 'Станция ' + x.n + ': электролиз завершён'); }
         break;
       case 13: x.gd = 1; if (x.vd >= 1) this.setStage(x, 14); break;
       case 14: if (x.lv < 0) this.setStage(x, 15); break;
@@ -970,13 +998,13 @@ class Sim {
       let fr = 0; for (let k = 0; k <= x.lv && k < 4; k++) fr |= 3 << (LV_ORDER[k] * 2);
       return { n: x.n, m: x.m, g: x.g, p: x.p, r: x.r, rm: Math.ceil(x.rm), fr, fw: x.fw, fc: fcp(i), sp: x.sp, sf: x.sf, dp: x.dp, df: x.df,
                h: Math.max(0, Math.round(x.h)), ht: this.c.h2[i], hh: x.hh, hx: x.hx, tc: x.tc, tr: x.tr, wa: x.wa || (x.m === 0 && x.wa) ? 1 : 0,
-               cy: x.cy < 0 ? -1 : Math.floor(x.cy), hm: x.hm, pz: x.pz };
+               cy: x.cy < 0 ? -1 : Math.floor(x.cy), hm: x.hm, pz: x.pz, wn: x.near };
     });
     const d = new Date();
     const al = g.al;
     const ok = !al && !g.cf && st.every(x => x.tc && !x.sf && !x.df && !x.hx && !x.hh && !x.fw);
     return { t: 's', tm: pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()),
-             fw: '0.6', mv: '0.3', hs: 1, lk: 1, ok: ok ? 1 : 0, dm: 1, al, wd: 1, es: 1, pu, po: own, ve: anyTr || g.mn || g.vent > 0 ? 1 : 0, ac: anyTr || g.ma ? 1 : 0,
+             fw: '0.7', rn: this.rem, mv: '0.3', hs: 1, lk: 1, ok: ok ? 1 : 0, dm: 1, al, wd: 1, es: 1, pu, po: own, ve: anyTr || g.mn || g.vent > 0 ? 1 : 0, ac: anyTr || g.ma ? 1 : 0,
              mp: this.s.some(x => x.ms) ? 1 : 0, mn: g.mn, ma: g.ma, cd: g.cd, cf: g.cf, li: g.li, rq: this.req.length, s: st, c: JSON.parse(JSON.stringify(this.c)) };
   }
   emit() { this.cb.state(this.state()); }
@@ -991,6 +1019,14 @@ class Sim {
     const fail = (lbl, rc) => { this.note('Администратор: ' + lbl + ', отказ: ' + REASONS[rc]); return R(0, lbl + ': ' + REASONS[rc], rc); };
     const st = 'станции ' + n;
     if (c === 'jr') { const pg = n || 0, l = this.log.slice().reverse().slice(pg * 20, pg * 20 + 20); return { t: 'j', p: pg, l }; }
+    if (c === 'x') {
+      const T = this.today.map(Math.floor), D = [[this.stamp(this.now).slice(0, 5), ...T], ...this.days], mm = new Date().getMonth() + 1;
+      const sum = m => D.filter(d => !m || +d[0].slice(3) === m).reduce((a, d) => a.map((v, i) => v + d[i + 1]), [0, 0, 0, 0]);
+      const pm = mm === 1 ? 12 : mm - 1, prev = sum(pm).map((v, i) => v + [31, 29, 31 * 14400, 29 * 14400][i]), mo = sum(mm), b = new Date(Date.now() - 45 * 864e5);
+      return { t: 'x', td: T, mo, pm: prev, all: mo.map((v, i) => v + prev[i]), since: pad(b.getDate()) + '.' + pad(b.getMonth() + 1) + '.' + b.getFullYear(), mn: [mm, pm], d: D, us: [[300, 240], [312, 246]], dm: 0, lu: 'http://192.168.1.50', lp: this.pin, ad: 1 };
+    }
+    if (c === 'np') { this.pin = String(100000 + Math.floor(Math.random() * 900000)); return R(1, 'Новый код создан, на всех устройствах нужно войти заново'); }
+    if (c === 'rn') { const nv = Math.max(0, Math.min(60, this.rem + parseInt(v, 10))); if (nv === this.rem) return R(0, 'Это предельное значение', 22); this.rem = nv; return R(1, nv ? 'Напоминание через ' + nv + ' мин' : 'Напоминания выключены'); }
     if (c === 'us') return { t: 'u', l: this.users.slice(), q: this.req.slice() };
     if (c === 'req') return R(1, 'Запрос отправлен администратору');
     if (c === 'ua' || c === 'ur' || c === 'un' || c === 'ux') {
@@ -1084,7 +1120,7 @@ $('#menuBtn .ti').innerHTML = I.menu;
 $('#stopAll').innerHTML = I.stop + '<span>Стоп обеих станций</span>';
 // Боковое меню: экран, название, значок, только для администратора
 const MENU = [['st', 'Управление', I.tank], ['gen', 'Свет, вентиляция, общий слив', I.bulb], '-Настройка', ['flt', 'Поплавки', I.float], ['prt', 'Защиты и реле', I.shield],
-  ['h2', 'Водород', I.wind], ['tim', 'Таймеры', I.timer, 1], '-Ещё', ['alg', 'Алгоритм работы', I.steps], ['log', 'Журнал', I.list], ['usr', 'Сотрудники', I.users, 1]];
+  ['h2', 'Водород', I.wind], ['tim', 'Таймеры', I.timer, 1], '-Ещё', ['alg', 'Алгоритм работы', I.steps], ['sta', 'Статистика', I.chart], ['net', 'Без интернета', I.wifi], ['log', 'Журнал', I.list], ['usr', 'Сотрудники', I.users, 1]];
 $('#menu').innerHTML = MENU.map((m, i) => typeof m === 'string' ? `<div class="dr-s">${m.slice(1)}</div>` :
   `<button class="mi${m[3] ? ' adm' : ''}${m[0] === 'st' ? ' on' : ''}" data-go="${m[0]}" style="animation-delay:${i * .03}s"><i class="dic">${m[2]}</i><span class="rt"><b>${m[1]}</b><span></span></span>${m[0] === 'usr' ? '<i class="badge"></i>' : ''}</button>`).join('');
 const VH = (t, d, right) => `<div class="vh"><button class="icb" data-go="st" aria-label="Назад">${I.back}</button><div><h2>${t}</h2><p>${d}</p></div>${right || ''}</div>`;
@@ -1317,6 +1353,9 @@ function renderStation(i) {
   if (x.df) al.push(['bad', I.alert, 'Кран слива: ' + (x.df === 1 ? 'не дошёл до положения' : 'замкнуты оба концевика')]);
   if (x.hx) al.push(['bad', I.alert, 'Датчик водорода не отвечает']);
   else if (x.hh) al.push(['bad', I.alert, 'Водород выше порога']);
+  else if (x.wn & 1) al.push(['warn', I.wind, 'Водород близко к порогу: ' + x.h + ' из ' + x.ht + '. Проверьте вентиляцию']);
+  if (x.wn & 2) al.push(['warn', I.hour, 'Соль набирается дольше обычного. Проверьте насос и запас соли']);
+  if (x.wn & 4) al.push(['warn', I.hour, 'Вода набирается дольше обычного. Проверьте напор и клапан']);
   if (x.fw) {
     const w = [];
     for (let l = 0; l < 4; l++) if ((x.fw >> l) & 1) w.push('уровень ' + LEVELS_G[l] + ': предохранительный замкнут, а основной нет');
@@ -1339,7 +1378,7 @@ function renderStation(i) {
   sty(o.gthr, 'transform', 'rotate(' + ((thr / max - .5) * 180).toFixed(1) + 'deg)');
   tween(o.h2v, x.h, v => Math.round(v));
   txt(o.h2t, 'порог ' + thr);
-  const hs = x.hx ? ['Датчик не отвечает', 'c-red'] : x.hh || x.h >= thr ? ['Выше порога', 'c-red'] : x.h * 4 >= thr * 3 ? ['Близко к порогу', 'c-amber'] : !S.wd ? ['Прогрев', 'c-amber'] : ['В норме', 'c-green'];
+  const hs = x.hx ? ['Датчик не отвечает', 'c-red'] : x.hh || x.h >= thr ? ['Выше порога', 'c-red'] : x.h * 5 >= thr * 4 ? ['Близко к порогу', 'c-amber'] : !S.wd ? ['Прогрев', 'c-amber'] : ['В норме', 'c-green'];
   txt(o.h2st, hs[0]); setCls(o.h2st, 'chip h2st', hs[1]);
   txt(o.hchip, x.hx ? 'Водород: нет датчика' : 'Водород ' + x.h); setCls(o.hchip, 'chip hchip', hs[1]);
   txt(o.mx, x.hm ? 'Максимум за цикл: ' + x.hm : x.cy >= 0 ? 'Цикл идёт ' + durs(x.cy) : 'Цикл не идёт');
@@ -1411,6 +1450,8 @@ function renderTop() {
   mi('h2', S.s.map(x => x.hx ? 'нет датчика' : x.h + ' из ' + x.ht).join(' · '), S.s.some(x => x.hh || x.hx) ? 'b' : '');
   if (S.c) mi('tim', 'Электролиз ' + durm(S.c.el));
   mi('alg', 'Что и когда делает программа');
+  mi('sta', 'Циклы и часы работы');
+  mi('net', 'Управление через Wi-Fi цеха');
   mi('log', 'Все события и команды');
   mi('usr', S.rq ? 'Просят доступ: ' + S.rq : 'Доступ к пульту', S.rq ? 'w' : '');
   if (MODE === 'live' && link && link.phase === 'ok') { const net = $('#net'); setCls(net, 'net', S.dm ? 'demo' : 'ok'); txt($('span', net), S.dm ? 'Демо' : 'Онлайн'); }
@@ -1475,7 +1516,7 @@ function renderGen() {
 
 // ---- алгоритм: описание программы Mega по пунктам, числа берутся из настроек ------------------------
 const ALG_AT = { 1: 1, 2: 2, 3: 2, 4: 3, 5: 4, 6: 4, 7: 10, 8: 5, 9: 10, 10: 6, 11: 7, 12: 8, 13: 9, 14: 9, 15: 9, 16: 9 };   // этап -> пункт
-function algo(c) {
+function algo(c, rem) {
   const b = v => '<b>' + v + '</b>', mn = v => b(v + ' мин');
   return [
     ['Автомат', I.play, [
@@ -1508,19 +1549,61 @@ function algo(c) {
       'На каждом уровне два поплавка. Набор останавливает тот, что сработал первым.',
       'На уровне трансформатора должны держаться оба: опустился один, трансформатор выключается.',
       'Вентиляция работает вместе с трансформатором. Кондиционер включается по датчику температуры, пока работает трансформатор.',
-      'Общий кран слива открывается и закрывается только вручную, из меню.']]];
+      'Общий кран слива открывается и закрывается только вручную, из меню.']],
+    ['Предупреждения в Telegram', I.bell, [
+      'Водород дошёл до ' + b('80 %') + ' порога: бот предупреждает заранее, электролиз пока идёт.',
+      'Соль или вода набирается в полтора раза дольше обычного: бот предупреждает, набор идёт дальше. Обычное время программа запоминает сама.',
+      rem === 0 ? 'Напоминания, что станция ждёт человека, выключены в таймерах.' : 'Станция ждёт человека (пауза, конец электролиза, «Далее») дольше ' + mn(rem || 10) + ': бот напоминает, всего до трёх раз.']]];
 }
 function renderAlg() {
   const S = UI.S, v = $('#v-alg');
   if (!S) return;
   if (!S.c) { htm(v, VH('Алгоритм работы', 'Что и когда делает программа') + '<div class="card"><div class="al warn">' + I.alert + '<span>Нет данных настроек от контроллера Mega</span></div></div>'); return; }
   let n = 0;
-  htm(v, VH('Алгоритм работы', 'Чтобы что-то изменить, назовите номер пункта') + algo(S.c).map(([t, ic, l]) => `<div class="card"><h3>${ic}${t}</h3>${l.map(x => `<div class="alr" data-n="${++n}"><i>${n}</i><p>${x}<span class="hr"></span></p></div>`).join('')}</div>`).join(''));
+  htm(v, VH('Алгоритм работы', 'Чтобы что-то изменить, назовите номер пункта') + algo(S.c, S.rn).map(([t, ic, l]) => `<div class="card"><h3>${ic}${t}</h3>${l.map(x => `<div class="alr" data-n="${++n}"><i>${n}</i><p>${x}<span class="hr"></span></p></div>`).join('')}</div>`).join(''));
   $$('.alr', v).forEach(r => {                                 // где сейчас каждая станция
     const at = S.s.filter(x => x.m !== 0 && ALG_AT[x.g] === +r.dataset.n);
     cls(r, 'cur', at.length > 0);
     htm($('.hr', r), at.map(x => `<span class="chip now ${x.p ? 'c-amber' : 'c-cyan'}">станция ${x.n}${x.p ? ', пауза' : ' сейчас здесь'}</span>`).join(''));
   });
+}
+
+// ---- статистика и страница без интернета -----------------------------------------------
+const MONTHS = ['', 'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+const cyc = n => { const a = n % 10, b = n % 100; return n + (a === 1 && b !== 11 ? ' цикл' : a > 1 && a < 5 && (b < 12 || b > 14) ? ' цикла' : ' циклов'); };
+const refBtn = `<button class="icb staRef">${I.refresh}</button>`;
+async function loadStats() {
+  if (UI.staLoading) return;
+  UI.staLoading = true;
+  $$('.staRef').forEach(b => b.classList.add('busy'));
+  if (!UI.sta) renderStats();
+  const r = await api('x');
+  UI.staLoading = false;
+  if (r && r.t === 'x') UI.sta = r; else if (r) UI.staErr = r.rc === 22 ? 'Эта страница появится после прошивки ESP32 версии 0.7' : r.m || 'Не загрузилось';
+  renderStats();
+}
+function renderStats() {
+  const X = UI.sta, v = $('#v-sta'), w = $('#v-net');
+  const wait = '<div class="card"><div class="empty">' + esc(UI.staLoading || !UI.staErr ? 'Загрузка…' : UI.staErr) + '</div></div>';
+  const h1 = VH('Статистика', 'Электролиз по станциям', refBtn), h2 = VH('Без интернета', 'Управление через Wi-Fi цеха', refBtn);
+  if (!X) { htm(v, h1 + wait); htm(w, h2 + wait); return; }
+  const cell = (n, s) => `<td class="${n || s ? '' : 'z'}"><b>${cyc(n)}</b><span>${durs(s)}</span></td>`;
+  const row = (t, a) => `<tr><td>${t}</td>${cell(a[0], a[2])}${cell(a[1], a[3])}</tr>`;
+  const head = '<tr><th></th><th>Станция 1</th><th>Станция 2</th></tr>';
+  const usual = (k, i) => X.us[i][k] ? durs(X.us[i][k]) : '—', know = X.us.some(u => u[0] || u[1]);
+  htm(v, h1 + (X.dm ? `<div class="card"><div class="al info">${I.alert}<span>Демо-режим: эти цифры не сохраняются</span></div></div>` : '') +
+    `<div class="card in"><h3>${I.bolt}Сегодня</h3><div class="big2">${[0, 1].map(i => `<div><span>Станция ${i + 1}</span><b>${X.td[i]}</b><span>${cyc(X.td[i]).replace(/^\d+ /, '')}, трансформатор ${durs(X.td[i + 2])}</span></div>`).join('')}</div></div>
+    <div class="card in" style="animation-delay:.05s"><h3>${I.chart}По месяцам</h3><table class="stt">${head}${X.mn[0] ? row(MONTHS[X.mn[0]], X.mo) + row(MONTHS[X.mn[1]], X.pm) : ''}${row('Всего' + (X.since ? '<span>с ' + esc(X.since) + '</span>' : ''), X.all)}</table>
+      <p class="note">Часы: сколько был включён трансформатор. Пригодится для обслуживания.</p></div>
+    <div class="card in" style="animation-delay:.1s"><h3>${I.list}По дням</h3>${X.d.length ? `<table class="stt">${head}${X.d.map(d => row(d[0], d.slice(1))).join('')}</table>` : '<div class="empty">Пока пусто</div>'}</div>
+    <div class="card in" style="animation-delay:.15s"><h3>${I.hour}Обычно набирается</h3>${know ? `<table class="stt">${head}<tr><td>Соль</td><td><b>${usual(0, 0)}</b></td><td><b>${usual(0, 1)}</b></td></tr><tr><td>Вода</td><td><b>${usual(1, 0)}</b></td><td><b>${usual(1, 1)}</b></td></tr></table>` : ''}
+      <p class="note">${know ? 'Если набор идёт в полтора раза дольше, бот предупредит.' : 'Появится после трёх циклов с пустой бочки. Потом бот предупредит, если набор идёт дольше обычного.'}</p></div>`);
+  htm(w, h2 + (X.lu ? `<div class="card in"><p class="netl">Адрес</p><div class="netv">${esc(X.lu)}</div><p class="netl">Код для входа</p><div class="netv pin">${esc(X.lp)}</div>
+      ${UI.role === 2 ? `<button class="btn ghost" data-act="np:0" style="margin-top:16px">${I.reset}<span>Новый код</span></button>` : ''}</div>
+    <div class="card in" style="animation-delay:.05s"><h3>${I.steps}Как открыть</h3>
+      ${['Подключите телефон или компьютер к Wi‑Fi цеха.', 'Откройте в браузере этот адрес.' + (MODE === 'demo' ? ' В демо адрес для примера.' : ''), 'Введите код. Один раз на каждом устройстве.', 'Сохраните страницу в закладки.'].map((t, i) => `<div class="alr"><i>${i + 1}</i><p>${t}</p></div>`).join('')}
+      <p class="note">Сделайте это заранее: когда интернет пропадёт, этот экран не откроется. На странице есть пуск, стоп, слив и ручной режим. Она работает, пока включены роутер и ESP32, поэтому подключите их к ИБП.</p></div>`
+    : `<div class="card"><div class="al info">${I.wifi}<span>${X.dm ? 'Это проверочный бот. Адрес и код появятся, когда заработает ваша ESP32' : 'ESP32 ещё не подключилась к Wi-Fi цеха'}</span></div></div>`));
 }
 
 // ---- журнал -------------------------------------------------------------------------
@@ -1586,7 +1669,9 @@ function buildSet() {
   $('#v-tim').innerHTML = VH('Таймеры', 'Все изменения пишутся в журнал') + NOCFG + `<div class="cfgb"><div class="card in"><h3>${I.timer}Время электролиза</h3><div class="bigval"><b class="num" id="s-el">—</b><span id="s-elm"></span></div>
     <div class="steppr wide">${[-30, -10, 10, 30].map(d => sb('se:0', d)).join('')}</div></div>
   <div class="card in" style="animation-delay:.06s"><h3>${I.hour}Ограничения времени</h3>
-    ${SETS.map(([k, c, t, u, st]) => `<div class="setrow"><div class="rt"><b>${t}</b><span class="num" id="s-${k}">—</span></div><div class="steppr">${st.map(d => sb(c + ':0', d)).join('')}</div></div>`).join('')}</div></div>`;
+    ${SETS.map(([k, c, t, u, st]) => `<div class="setrow"><div class="rt"><b>${t}</b><span class="num" id="s-${k}">—</span></div><div class="steppr">${st.map(d => sb(c + ':0', d)).join('')}</div></div>`).join('')}</div></div>
+  <div class="card in" id="s-rem" style="display:none"><h3>${I.bell}Напоминания</h3><div class="setrow"><div class="rt"><b>Станция ждёт человека</b><span class="num" id="s-rn">—</span></div><div class="steppr">${sb('rn:0', -5)}${sb('rn:0', 5)}</div></div>
+    <p class="note">Если станция встала на паузу или закончила электролиз, а никто не подошёл, бот напишет ещё раз. Всего до трёх раз. 0 выключает напоминания.</p></div>`;
   $('#v-usr').innerHTML = VH('Сотрудники', 'Кто может открыть пульт', `<button class="icb" id="usRef">${I.refresh}</button>`) + `<div class="card in">
     <div id="s-req"></div><div id="s-us"><div class="empty">Загрузка…</div></div>
     <div class="addu"><input id="s-addid" inputmode="numeric" placeholder="Telegram ID сотрудника" maxlength="16"><button class="btn sm primary" id="s-add" style="flex:0 0 auto;padding:0 16px"><span>Добавить</span></button></div>
@@ -1600,6 +1685,8 @@ function renderSet() {
   const c = S.c, ro = roMask(S);
   $$('.nocfg').forEach(e => sty(e, 'display', c ? 'none' : ''));
   $$('.cfgb').forEach(e => sty(e, 'display', c ? '' : 'none'));
+  sty($('#s-rem'), 'display', S.rn === undefined ? 'none' : '');
+  txt($('#s-rn'), S.rn ? 'через ' + S.rn + ' мин' : 'выключены');
   const st = (r, k, tx) => { setCls(r, 'rowl', k); txt($('.rt span', r), tx); };
   st($('#v-prt [data-a="es"]'), !S.es ? '' : S.al & (1 << 3) ? 'bad' : 'good', !S.es ? 'Не подключён' : S.al & (1 << 3) ? 'Нажат' : 'В норме');
   S.s.forEach(x => st($('#v-prt [data-a="h' + x.n + '"]'), x.hx || x.hh ? 'bad' : 'good', x.hx ? 'Не отвечает' : (x.hh ? 'Выше порога: ' : 'В норме: ') + x.h + ' из ' + x.ht));
@@ -1703,6 +1790,7 @@ function go(v) {
   hap.sel(); backSync();
   if (v === 'log') loadLog(false);
   if (v === 'usr') loadUsers();
+  if (v === 'sta' || v === 'net') loadStats();
   if (v === 'flt') { UI.flSt = UI.st; renderSet(); }
 }
 $('#menuBtn').addEventListener('click', () => drawer(true));
@@ -1788,6 +1876,7 @@ function confirmFor(a) {
   if (c === 'mv' && p[2] === '1') return { t: 'Начать слив станции ' + n + '?', d: 'Трансформатор, вода и соль выключатся, кран слива откроется. Закроется он по кнопке «Стоп».', b: 'Слить', k: 'warn', i: I.drain };
   if (c === 'cd' && p[2] === '1') return { t: 'Открыть общий кран слива?', d: 'Жидкость из общей линии уйдёт в слив.', b: 'Открыть', k: 'warn', i: I.drain };
   if (c === 'rl' && p[2] === '0') return { t: 'Не учитывать это реле?', d: relKind(+n) + ', ' + RELAYS[+n][0].toLowerCase().replace(' в', ' В') + '. ' + RELAYS[+n][2], b: 'Не учитывать', k: 'danger', i: I.shield };
+  if (c === 'np') return { t: 'Создать новый код?', d: 'Старый код перестанет работать, на всех телефонах и компьютерах нужно будет войти заново.', b: 'Создать', k: 'warn', i: I.lock };
   if (c === 'ux') return { t: 'Удалить сотрудника?', d: 'Он потеряет доступ к пульту.', b: 'Удалить', k: 'danger', i: I.users };
   return null;
 }
@@ -1822,6 +1911,7 @@ async function run(a, el, opt = {}) {
     if (el && el.classList.contains('btn')) { el.classList.add('okay'); setTimeout(() => { el.classList.remove('okay'); renderActions(true); }, 1100); }
     if (!opt.quiet) toast('ok', r.m || 'Выполнено');
     if (/^u[arnx]$/.test(code)) loadUsers();
+    if (code === 'np') loadStats();
   } else if (r.rc === R_NOT_EMPTY && code === 'go') {
     const n = a.split(':')[1];
     if (await sheet({ t: 'В бочке осталась жидкость', d: 'Запустить цикл и оставить жидкость в бочке?', b: 'Запустить', k: 'primary', i: I.drop })) run('goc:' + n, el, { noConfirm: true });
@@ -1860,6 +1950,7 @@ document.addEventListener('click', e => {
   if (t.closest('#logRef')) { hap.tap(); loadLog(false); return; }
   if (t.closest('#logMore')) { loadLog(true); return; }
   if (t.closest('#usRef')) { hap.tap(); loadUsers(); return; }
+  if (t.closest('.staRef')) { hap.tap(); loadStats(); return; }
   b = t.closest('[data-role]');
   if (b && !b.classList.contains('busy')) {
     const [id, role] = b.dataset.role.split(':'), nm = b.dataset.name;
